@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Saratoga – Regulatory Reporting & Audit Readiness</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1440px;
+    height: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  svg {
+    overflow: visible;
+  }
+
+  /* ── Large outer circle (circumference ~ 1035) ── */
+  .outer-circle {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-dasharray: 1038;
+    stroke-dashoffset: 1038;
+    animation: drawOuter 7s linear infinite, outerGlow 4s ease-in-out 2.5s infinite;
+  }
+
+  @keyframes drawOuter {
+    0%       { stroke-dashoffset: 1038; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 1038; opacity: 0; }
+  }
+
+  @keyframes outerGlow {
+    0%   { stroke-opacity: 1; }
+    25%  { stroke-opacity: 0.78; }
+    50%  { stroke-opacity: 0.97; }
+    75%  { stroke-opacity: 0.8; }
+    100% { stroke-opacity: 1; }
+  }
+
+  /* ── Magnifying glass group: slides horizontally ── */
+  .magnifier {
+    animation: magSlide 7s ease-in-out infinite;
+  }
+
+  @keyframes magSlide {
+    0%, 20%  { transform: translate(0, 0); }
+    50%      { transform: translate(80px, 0); }
+    72%      { transform: translate(80px, 0); }
+    90%      { transform: translate(0, 0); }
+    100%     { transform: translate(0, 0); }
+  }
+
+  /* ── Counter-translation: keeps thick bars stationary while clip moves ── */
+  .mag-counter {
+    animation: magSlideReverse 7s ease-in-out infinite;
+  }
+
+  @keyframes magSlideReverse {
+    0%, 20%  { transform: translate(0, 0); }
+    50%      { transform: translate(-80px, 0); }
+    72%      { transform: translate(-80px, 0); }
+    90%      { transform: translate(0, 0); }
+    100%     { transform: translate(0, 0); }
+  }
+
+  /* ── Magnifying glass lens circle (circumference ~ 575) ── */
+  .inner-circle {
+    fill: none;
+    stroke: #8740FF;
+    stroke-width: 1.8;
+    stroke-dasharray: 578;
+    stroke-dashoffset: 578;
+    animation: drawInner 7s linear infinite 0.21s, innerGlow 4s ease-in-out 3s infinite;
+  }
+
+  @keyframes drawInner {
+    0%       { stroke-dashoffset: 578; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 578; opacity: 0; }
+  }
+
+  @keyframes innerGlow {
+    0%   { stroke-opacity: 1; }
+    30%  { stroke-opacity: 0.75; }
+    60%  { stroke-opacity: 0.95; }
+    100% { stroke-opacity: 1; }
+  }
+
+  /* ── Horizontal bars (report lines) — normal stroke ── */
+  .h-bar {
+    fill: none;
+    stroke: #C694FE;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  /* ── Thick bars visible only through the lens ── */
+  .h-bar-thick {
+    fill: none;
+    stroke: #8740FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .bar-1, .bar-1t {
+    stroke-dasharray: 160;
+    stroke-dashoffset: 160;
+    animation: drawBar160 7s linear infinite 0.49s;
+  }
+  .bar-2, .bar-2t {
+    stroke-dasharray: 145;
+    stroke-dashoffset: 145;
+    animation: drawBar145 7s linear infinite 0.56s;
+  }
+  .bar-3, .bar-3t {
+    stroke-dasharray: 145;
+    stroke-dashoffset: 145;
+    animation: drawBar145 7s linear infinite 0.63s;
+  }
+
+  @keyframes drawBar160 {
+    0%       { stroke-dashoffset: 160; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 160; opacity: 0; }
+  }
+
+  @keyframes drawBar145 {
+    0%       { stroke-dashoffset: 145; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 145; opacity: 0; }
+  }
+
+  /* ── Magnifier handle (length ~ 140) ── */
+  .diag-line {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 144;
+    stroke-dashoffset: 144;
+    animation: drawDiag 7s linear infinite 0.70s;
+  }
+
+  @keyframes drawDiag {
+    0%       { stroke-dashoffset: 144; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 144; opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+
+  <defs>
+    <!-- Clip path matching the lens circle (in magnifier local coords) -->
+    <clipPath id="lensClip">
+      <circle cx="140.625" cy="118.125" r="89" />
+    </clipPath>
+  </defs>
+
+  <!-- Large outer circle -->
+  <!-- ghost -->
+  <circle cx="180" cy="180" r="164.7" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="outer-circle"
+          cx="180" cy="180" r="164.7" />
+
+  <!-- Horizontal bars — normal stroke (visible outside lens) -->
+  <!-- ghost -->
+  <line x1="112.5" y1="90" x2="270" y2="90" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="h-bar bar-1"
+        x1="112.5" y1="90" x2="270" y2="90" />
+  <!-- ghost -->
+  <line x1="90" y1="123.75" x2="232.2" y2="123.75" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="h-bar bar-2"
+        x1="90" y1="123.75" x2="232.2" y2="123.75" />
+  <!-- ghost -->
+  <line x1="90" y1="157.5" x2="232.2" y2="157.5" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="h-bar bar-3"
+        x1="90" y1="157.5" x2="232.2" y2="157.5" />
+
+  <!-- Magnifying glass group (slides horizontally) -->
+  <g class="magnifier">
+
+    <!-- Thick bars clipped to lens — counter-translated to stay in place -->
+    <g clip-path="url(#lensClip)">
+      <g class="mag-counter">
+        <line class="h-bar-thick bar-1t"
+              x1="112.5" y1="90" x2="270" y2="90" />
+        <line class="h-bar-thick bar-2t"
+              x1="90" y1="123.75" x2="232.2" y2="123.75" />
+        <line class="h-bar-thick bar-3t"
+              x1="90" y1="157.5" x2="232.2" y2="157.5" />
+      </g>
+    </g>
+
+    <!-- Lens circle -->
+    <!-- ghost -->
+    <circle cx="140.625" cy="118.125" r="91.575" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="inner-circle"
+            cx="140.625" cy="118.125" r="91.575" />
+
+    <!-- Handle -->
+    <!-- ghost -->
+    <line x1="186.9" y1="206.4" x2="263" y2="322" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="diag-line"
+          x1="186.9" y1="206.4" x2="263" y2="322" />
+
+  </g>
+
+</svg>
+
+</body>
+</html>

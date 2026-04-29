@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Continuing Education</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    Continuing Education — Head profile (left-facing) with 5 circuit nodes
+    connected by lines to 3 vertical stems.
+
+    LOOP — 7s total cycle
+    0–12%   staggered entry (head, stems, connections, rings, dots)
+    12–88%  hold (head/stem glow, ring pulse, multi-node ripples)
+    88–99%  fade out
+    99–100% invisible reset (immediate restart)
+  */
+
+  /* ── HEAD OUTLINE draw-in ── path length ≈ 1050 */
+  @keyframes headDraw{
+    0%   {opacity:0; stroke-dashoffset:1060;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:1060;}
+  }
+
+  /* ── VERTICAL STEMS — parallel, continuous bottom-to-top growth ── */
+  @keyframes stemDraw1{
+    0%   {opacity:0; stroke-dashoffset:205;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:205;}
+  }
+  @keyframes stemDraw2{
+    0%   {opacity:0; stroke-dashoffset:272;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:272;}
+  }
+  @keyframes stemDraw3{
+    0%   {opacity:0; stroke-dashoffset:176;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:176;}
+  }
+
+  /* ── CONNECTION LINES ── */
+  @keyframes connDraw{
+    0%   {opacity:0; stroke-dashoffset:var(--len);}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:var(--len);}
+  }
+
+  /* ── NODE RING draw-in ── */
+  @keyframes nodeRingDraw{
+    0%   {opacity:0; stroke-dashoffset:83;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:83;}
+  }
+
+  /* ── NODE DOT reveal ── */
+  @keyframes nodeDotReveal{
+    0%   {opacity:0; transform:scale(0);}
+    12%  {opacity:1; transform:scale(1);}
+    88%  {opacity:1; transform:scale(1);}
+    99%  {opacity:0; transform:scale(0);}
+    100% {opacity:0; transform:scale(0);}
+  }
+
+  /* ── HOLD EFFECTS ── */
+
+  /* Subtle stroke-opacity glow on head */
+  @keyframes headGlow{
+    0%   {stroke-opacity:1;}
+    25%  {stroke-opacity:.78;}
+    50%  {stroke-opacity:.97;}
+    75%  {stroke-opacity:.8;}
+    100% {stroke-opacity:1;}
+  }
+
+  /* Node ring scale-pulse during hold */
+  @keyframes ringPulse{
+    0%   {stroke-opacity:1;  transform:scale(1);}
+    50%  {stroke-opacity:.7; transform:scale(1.1);}
+    100% {stroke-opacity:1;  transform:scale(1);}
+  }
+
+  /* Dot pulse — continuous expanding ring radiating outward from each dot. */
+  @keyframes dotPulse{
+    0%   { transform: scale(1);   stroke-opacity: .6; }
+    100% { transform: scale(3.4); stroke-opacity: 0; }
+  }
+  /* Visibility gate — only show pulses during hold */
+  @keyframes dotPulseShow{
+    0%, 12%  { opacity: 0; }
+    13%      { opacity: 1; }
+    88%      { opacity: 1; }
+    89%, 100%{ opacity: 0; }
+  }
+
+  /* Stem glow pulse */
+  @keyframes stemGlow{
+    0%   {stroke-opacity:1;}
+    33%  {stroke-opacity:.72;}
+    66%  {stroke-opacity:.95;}
+    100% {stroke-opacity:1;}
+  }
+
+  /* ── ASSIGNMENTS ── */
+
+  .head-outline{
+    stroke-dasharray:1060;
+    animation: headDraw 7s linear 0s infinite,
+               headGlow 3.5s ease-in-out 2.5s infinite;
+  }
+
+  /* Vertical stems */
+  .stem-1{
+    stroke-dasharray:205;
+    animation: stemDraw1 7s linear 0s infinite,
+               stemGlow 3s ease-in-out 2.6s infinite;
+  }
+  .stem-2{
+    stroke-dasharray:272;
+    animation: stemDraw2 7s linear 0s infinite,
+               stemGlow 3s ease-in-out 2.8s infinite;
+  }
+  .stem-3{
+    stroke-dasharray:176;
+    animation: stemDraw3 7s linear 0s infinite,
+               stemGlow 3s ease-in-out 3.0s infinite;
+  }
+
+  /* Node outer rings — staggered 70ms */
+  .node-ring{
+    stroke-dasharray:83;
+    transform-box:fill-box; transform-origin:center;
+  }
+  .nr-1{ animation: nodeRingDraw 7s linear 0s    infinite, ringPulse 2.6s ease-in-out 2.5s infinite; }
+  .nr-2{ animation: nodeRingDraw 7s linear 0.07s infinite, ringPulse 2.6s ease-in-out 2.7s infinite; }
+  .nr-3{ animation: nodeRingDraw 7s linear 0.14s infinite, ringPulse 2.6s ease-in-out 2.9s infinite; }
+  .nr-4{ animation: nodeRingDraw 7s linear 0.21s infinite, ringPulse 2.6s ease-in-out 3.1s infinite; }
+  .nr-5{ animation: nodeRingDraw 7s linear 0.28s infinite, ringPulse 2.6s ease-in-out 3.3s infinite; }
+
+  /* Node inner dots */
+  .node-dot{
+    transform-box:fill-box; transform-origin:center;
+  }
+  .nd-1{ animation: nodeDotReveal 7s linear 0s    infinite; }
+  .nd-2{ animation: nodeDotReveal 7s linear 0.07s infinite; }
+  .nd-3{ animation: nodeDotReveal 7s linear 0.14s infinite; }
+  .nd-4{ animation: nodeDotReveal 7s linear 0.21s infinite; }
+  .nd-5{ animation: nodeDotReveal 7s linear 0.28s infinite; }
+
+  /* Dot pulse rings — expanding outward from each dot */
+  .dot-pulse{
+    fill:none; stroke:#C694FE; stroke-width:1.8;
+    transform-box:fill-box; transform-origin:center;
+    opacity:0;
+    animation: dotPulse 2.2s ease-out infinite,
+               dotPulseShow 7s linear infinite;
+  }
+  /* Stagger pulse phase per node so they don't all pulse in unison */
+  .dp-2{ animation-delay: 0.32s, 0s; }
+  .dp-3{ animation-delay: 0.64s, 0s; }
+  .dp-4{ animation-delay: 0.96s, 0s; }
+  .dp-5{ animation-delay: 1.28s, 0s; }
+
+  /* Connection lines — parallel with 70ms stagger, each grows continuously */
+  .conn-1{ --len:75; stroke-dasharray:75; animation: connDraw 7s linear 0s    infinite; }
+  .conn-2{ --len:65; stroke-dasharray:65; animation: connDraw 7s linear 0.07s infinite; }
+  .conn-3{ --len:16; stroke-dasharray:16; animation: connDraw 7s linear 0.14s infinite; }
+  .conn-4{ --len:40; stroke-dasharray:40; animation: connDraw 7s linear 0.21s infinite; }
+  .conn-5{ --len:45; stroke-dasharray:45; animation: connDraw 7s linear 0.28s infinite; }
+</style>
+</head>
+<body>
+<!--
+  Machine Learning 02 — Head profile (left-facing) with 5 circuit nodes
+  connected to 3 vertical stems.
+
+  viewBox 0 0 360 360, stroke-only, no fills.
+
+  Head outline (#AF63FF):
+    Cranium arc ~(197, 141) r≈133, face/chin left side,
+    three stem roots descend to y=348.75
+
+  Stems (#8740FF):
+    x=180   y 148→349   (length≈201)
+    x=202.5 y  82→349   (length≈267)
+    x=225   y 178→349   (length≈171)
+
+  Nodes — outer ring #AF63FF, inner dot #C694FE:
+    1  upper-left   (123.75, 95.625)
+    2  middle-left  (129.375, 208.125)
+    3  top-center   (202.5, 61.875)
+    4  lower-right  (258.75, 264.375)
+    5  upper-right  (264.375, 151.875)
+
+  Connections (#8740FF):
+    1→stem1  (136.1,112.4)→(180,148)
+    2→stem1  (142.7,224.1)→(176,249.5)→(180,249.5)
+    3→stem2  (202.5,74.7)→(202.5,82)
+    4→stem3  (240.3,274)→(225,290.6)
+    5→stem3  (244.8,159)→(225,178)
+-->
+<svg width="360" height="360" viewBox="0 0 360 360" fill="none"
+     xmlns="http://www.w3.org/2000/svg" style="overflow:visible;">
+
+  <!-- ═══════════ HEAD OUTLINE ═══════════ -->
+  <!-- ghost -->
+  <path d="M142.2,348.75
+           L142.2,330.19
+           C104.9,328.1 63.45,297.63 63.45,258.75
+           L63.45,229.05
+           L40.7,229.05
+           C35.36,229.05 30.5,226.33 27.69,221.78
+           C24.89,217.25 24.64,211.68 27.02,206.9
+           L63.45,139.59
+           C64.01,66.5 123.65,7.2 196.88,7.2
+           C270.45,7.2 330.3,67.05 330.3,140.63
+           C330.3,173.43 318.35,204.85 296.58,229.3
+           L296.56,348.75"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="head-outline"
+        d="M142.2,348.75
+           L142.2,330.19
+           C104.9,328.1 63.45,297.63 63.45,258.75
+           L63.45,229.05
+           L40.7,229.05
+           C35.36,229.05 30.5,226.33 27.69,221.78
+           C24.89,217.25 24.64,211.68 27.02,206.9
+           L63.45,139.59
+           C64.01,66.5 123.65,7.2 196.88,7.2
+           C270.45,7.2 330.3,67.05 330.3,140.63
+           C330.3,173.43 318.35,204.85 296.58,229.3
+           L296.56,348.75"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" fill="none"/>
+
+  <!-- ═══════════ VERTICAL STEMS — grow bottom-to-top ═══════════ -->
+  <!-- (start point at bottom y=348.75, end point at top — so stroke-dashoffset
+       draws the line from the start, i.e. bottom upward) -->
+
+  <!-- ghost -->
+  <line x1="180" y1="348.75" x2="180" y2="148"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Stem 1: x=180 from y=348.75 (bottom) to y=148 (top) (length≈201) -->
+  <line class="stem-1" x1="180" y1="348.75" x2="180" y2="148"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="202.5" y1="348.75" x2="202.5" y2="82"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Stem 2: x=202.5 from y=348.75 (bottom) to y=82 (top) (length≈267) -->
+  <line class="stem-2" x1="202.5" y1="348.75" x2="202.5" y2="82"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="225" y1="348.75" x2="225" y2="178"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Stem 3: x=225 from y=348.75 (bottom) to y=178 (top) (length≈171) -->
+  <line class="stem-3" x1="225" y1="348.75" x2="225" y2="178"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ═══════════ CONNECTION LINES — grow bottom-to-top ═══════════ -->
+  <!-- (each polyline/line reordered so the lower point comes first;
+       stroke-dashoffset draws from the start, i.e. bottom upward) -->
+
+  <!-- ghost -->
+  <polyline points="180,148 128.14,99.71"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stem 1 junction (180,148) → Node 1 (upper-left, 123.75,95.625) -->
+  <polyline class="conn-1"
+            points="180,148 128.14,99.71"
+            stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" fill="none"/>
+
+  <!-- ghost -->
+  <polyline points="180,249.5 176,249.5 133.22,212.73"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stem 1 (180,249.5) → Node 2 (middle-left, 129.375,208.125) -->
+  <polyline class="conn-2"
+            points="180,249.5 176,249.5 133.22,212.73"
+            stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" fill="none"/>
+
+  <!-- ghost -->
+  <line x1="202.5" y1="82" x2="202.5" y2="67.875"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Stem 2 top (202.5,82) → Node 3 (top-center, 202.5,61.875) -->
+  <line class="conn-3" x1="202.5" y1="82" x2="202.5" y2="67.875"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <polyline points="225,290.6 253.43,267.15"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stem 3 (225,290.6) → Node 4 (lower-right, 258.75,264.375) -->
+  <polyline class="conn-4"
+            points="225,290.6 253.43,267.15"
+            stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" fill="none"/>
+
+  <!-- ghost -->
+  <polyline points="225,178 258.74,153.93"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+            stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stem 3 top (225,178) → Node 5 (upper-right, 264.375,151.875) -->
+  <polyline class="conn-5"
+            points="225,178 258.74,153.93"
+            stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round" fill="none"/>
+
+  <!-- ═══════════ NODE CIRCLES ═══════════ -->
+
+  <!-- ghost -->
+  <circle cx="123.75" cy="95.625" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 1 — upper-left (123.75, 95.625) -->
+  <circle class="dot-pulse dp-1" cx="123.75" cy="95.625" r="4"/>
+  <circle class="node-dot nd-1" cx="123.75" cy="95.625" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <circle cx="129.375" cy="208.125" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 2 — middle-left (129.375, 208.125) -->
+  <circle class="dot-pulse dp-2" cx="129.375" cy="208.125" r="4"/>
+  <circle class="node-dot nd-2" cx="129.375" cy="208.125" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <circle cx="202.5" cy="61.875" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 3 — top-center (202.5, 61.875) -->
+  <circle class="dot-pulse dp-3" cx="202.5" cy="61.875" r="4"/>
+  <circle class="node-dot nd-3" cx="202.5" cy="61.875" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <circle cx="258.75" cy="264.375" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 4 — lower-right (258.75, 264.375) -->
+  <circle class="dot-pulse dp-4" cx="258.75" cy="264.375" r="4"/>
+  <circle class="node-dot nd-4" cx="258.75" cy="264.375" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <circle cx="264.375" cy="151.875" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 5 — upper-right (264.375, 151.875) -->
+  <circle class="dot-pulse dp-5" cx="264.375" cy="151.875" r="4"/>
+  <circle class="node-dot nd-5" cx="264.375" cy="151.875" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+</svg>
+</body>
+</html>

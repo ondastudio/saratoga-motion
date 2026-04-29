@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Expert Pictogram</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /* Gentle pendulum rock around the trophy base. Shape, color and 76x76 dimensions preserved. */
+  @keyframes rock{
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+
+  .pictogram{
+    width:76px; height:76px;
+    transform-origin: 50% 100%;
+    animation: rock 4s ease-in-out infinite;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<!-- Geometry, color (#F5F5F5) and dimensions (76x76) preserved from Figma 8739:45271. -->
+<svg class="pictogram" width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip0_expert)">
+    <path fill="#F5F5F5"
+      d="M54.6245 74.4795H21.3745V72.7695H54.6245V74.4795ZM49.8745 69.7295H26.1245V68.0195H37.1445V53.0879C26.875 52.6485 18.6005 44.374 18.1612 34.1045H16.6245C10.915 34.1045 6.26953 29.459 6.26953 23.7495V11.8745C6.26953 11.4019 6.65191 11.0195 7.12453 11.0195H18.1445V4.74953C18.1445 4.27691 18.5269 3.89453 18.9995 3.89453H56.9995C57.4722 3.89453 57.8545 4.27691 57.8545 4.74953V11.0195H68.8745C69.3472 11.0195 69.7295 11.4019 69.7295 11.8745V23.7495C69.7295 29.459 65.084 34.1045 59.3745 34.1045H57.8379C57.3985 44.374 49.124 52.6485 38.8545 53.0879V68.0195H49.8745V69.7295ZM19.8545 5.60453V33.2495C19.8545 43.2554 27.9937 51.3945 37.9995 51.3945C48.0054 51.3945 56.1445 43.2554 56.1445 33.2495V5.60453H19.8545ZM57.8545 32.3945H59.3745C64.1412 32.3945 68.0195 28.5162 68.0195 23.7495V12.7295H57.8545V32.3945ZM7.97953 12.7295V23.7495C7.97953 28.5162 11.8579 32.3945 16.6245 32.3945H18.1445V12.7295H7.97953Z"/>
+  </g>
+  <defs>
+    <clipPath id="clip0_expert">
+      <rect width="76" height="76" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>
+
+</body>
+</html>

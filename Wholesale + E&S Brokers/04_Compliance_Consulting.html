@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Compliance Consulting</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, linear
+    Circle with 3 connected nodes — compliance consulting network.
+
+    Path travels: mid-left → bottom-center → top-right.
+    Each node appears when the line reaches it and starts pulsing.
+
+    0-12%    entry: outer circle + nodes + lines draw in
+    12-88%   hold: all visible, nodes pulse
+    88-99%   exit: reverse fade
+    99-100%  invisible reset
+  */
+
+  /* ── Outer circle ── */
+  @keyframes ringDraw{
+    0%      {opacity:0; stroke-dashoffset:1075;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:1075;}
+    100%    {opacity:0; stroke-dashoffset:1075;}
+  }
+
+  /* ── Line 1: mid-left → bottom-center.
+        On exit, un-draws AFTER line 2. ── */
+  @keyframes line1Draw{
+    0%      {opacity:0; stroke-dashoffset:110;}
+    4%      {opacity:1; stroke-dashoffset:110;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    96%     {opacity:1; stroke-dashoffset:110;}
+    99%     {opacity:0; stroke-dashoffset:110;}
+    100%    {opacity:0; stroke-dashoffset:110;}
+  }
+
+  /* ── Line 2: bottom-center → top-right.
+        On exit, un-draws FIRST. ── */
+  @keyframes line2Draw{
+    0%      {opacity:0; stroke-dashoffset:230;}
+    8%      {opacity:1; stroke-dashoffset:230;}
+    20%     {opacity:1; stroke-dashoffset:0;}
+    82%     {opacity:1; stroke-dashoffset:0;}
+    92%     {opacity:0; stroke-dashoffset:230;}
+    99%     {opacity:0; stroke-dashoffset:230;}
+    100%    {opacity:0; stroke-dashoffset:230;}
+  }
+
+  /* ── Node ML: appears first (line starts here). Exits last, after line 1 un-draws. ── */
+  @keyframes nodeML{
+    0%      {opacity:0; transform:scale(0);}
+    8%      {opacity:1; transform:scale(1);}
+    98%     {opacity:1; transform:scale(1);}
+    99%     {opacity:0; transform:scale(0);}
+    100%    {opacity:0; transform:scale(0);}
+  }
+
+  /* ── Node BC: appears when line 1 arrives. Exits between line 2 and line 1 un-draws. ── */
+  @keyframes nodeBC{
+    0%      {opacity:0; transform:scale(0);}
+    10%     {opacity:0; transform:scale(0);}
+    12%     {opacity:1; transform:scale(1);}
+    94%     {opacity:1; transform:scale(1);}
+    99%     {opacity:0; transform:scale(0);}
+    100%    {opacity:0; transform:scale(0);}
+  }
+
+  /* ── Node TR: appears when line 2 arrives. Exits first, before line 2 un-draws. ── */
+  @keyframes nodeTR{
+    0%      {opacity:0; transform:scale(0);}
+    16%     {opacity:0; transform:scale(0);}
+    18%     {opacity:1; transform:scale(1);}
+    86%     {opacity:1; transform:scale(1);}
+    88%     {opacity:0; transform:scale(0);}
+    100%    {opacity:0; transform:scale(0);}
+  }
+
+  /* ── Dot pulse (breathing) — runs continuously once node is visible ── */
+  @keyframes dotPulse{
+    0%,100% {transform:scale(1);   opacity:1;}
+    50%     {transform:scale(.2);  opacity:.12;}
+  }
+  @keyframes dotRipple{
+    0%  {transform:scale(1);   opacity:.6;}
+    100%{transform:scale(3.4); opacity:0;}
+  }
+
+  /* ── Glow ── */
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.96;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* ── Assignments ── */
+
+  .ring{
+    stroke-dasharray:1075;
+    animation: ringDraw 7s linear 0s infinite, glow 3.5s ease-in-out 1.2s infinite;
+  }
+
+  .line1{
+    stroke-dasharray:110;
+    animation: line1Draw 7s linear 0s infinite;
+  }
+
+  .line2{
+    stroke-dasharray:230;
+    animation: line2Draw 7s linear 0s infinite;
+  }
+
+  .node-ml{
+    transform-box:fill-box; transform-origin:center;
+    animation: nodeML 7s linear 0s infinite;
+  }
+  .node-bc{
+    transform-box:fill-box; transform-origin:center;
+    animation: nodeBC 7s linear 0s infinite;
+  }
+  .node-tr{
+    transform-box:fill-box; transform-origin:center;
+    animation: nodeTR 7s linear 0s infinite;
+  }
+
+  /* Inner dots blink (matching Unify style) */
+  .dot-ml{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotPulse 1.4s ease-in-out 0.7s infinite;
+  }
+  .dot-bc{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotPulse 1.4s ease-in-out 1.2s infinite;
+  }
+  .dot-tr{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotPulse 1.4s ease-in-out 1.7s infinite;
+  }
+
+  /* Ripple rings expand outward (matching Unify style) */
+  .ripple-ml{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotRipple 2.2s ease-out 0.7s infinite;
+  }
+  .ripple-bc{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotRipple 2.2s ease-out 1.2s infinite;
+  }
+  .ripple-tr{
+    transform-box:fill-box; transform-origin:center;
+    animation: dotRipple 2.2s ease-out 1.7s infinite;
+  }
+
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!--
+    Compliance consulting: circle with 3 connected nodes.
+    Path: mid-left (102,158) → bottom-center (158,246) → top-right (279,47).
+    Nodes appear sequentially as line reaches each point.
+  -->
+
+  <!-- ghost -->
+  <circle cx="180" cy="180" r="170"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Outer circle -->
+  <circle class="ring"
+          cx="180" cy="180" r="170"
+          stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <line x1="102" y1="158" x2="158" y2="246"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+
+  <!-- Line 1: mid-left → bottom-center -->
+  <line class="line1"
+        x1="102" y1="158" x2="158" y2="246"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="158" y1="246" x2="279" y2="47"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+
+  <!-- Line 2: bottom-center → top-right -->
+  <line class="line2"
+        x1="158" y1="246" x2="279" y2="47"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Node: mid-left (appears first, line starts here) -->
+  <g class="node-ml">
+    <!-- ghost -->
+    <circle cx="102" cy="158" r="8"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="ripple-ml" cx="102" cy="158" r="8" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+    <circle cx="102" cy="158" r="8" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle class="dot-ml" cx="102" cy="158" r="4" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  </g>
+
+  <!-- Node: bottom-center (appears when line 1 arrives) -->
+  <g class="node-bc">
+    <!-- ghost -->
+    <circle cx="158" cy="246" r="8"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="ripple-bc" cx="158" cy="246" r="8" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+    <circle cx="158" cy="246" r="8" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle class="dot-bc" cx="158" cy="246" r="4" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  </g>
+
+  <!-- Node: top-right (appears when line 2 arrives) -->
+  <g class="node-tr">
+    <!-- ghost -->
+    <circle cx="279" cy="47" r="8"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="ripple-tr" cx="279" cy="47" r="8" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+    <circle cx="279" cy="47" r="8" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle class="dot-tr" cx="279" cy="47" r="4" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  </g>
+
+</svg>
+</body>
+</html>

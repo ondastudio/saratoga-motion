@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Multi-State Adjuster License</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px;height:900px;
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s total cycle
+    0–12%   staggered entry (draw-in)
+    12–88%  hold (glow, pulse, oscillate, web flow)
+    88–99%  fade out
+    99–100% invisible reset (immediate restart)
+  */
+
+  /* Outer circle — circumference = 2*PI*164.7 ~ 1035 */
+  @keyframes circleDraw{
+    0%   {opacity:0;stroke-dashoffset:1040;}
+    12%  {opacity:1;stroke-dashoffset:0;}
+    88%  {opacity:1;stroke-dashoffset:0;}
+    99%  {opacity:0;stroke-dashoffset:0;}
+    100% {opacity:0;stroke-dashoffset:1040;}
+  }
+
+  /* Continent path — length ~1400 */
+  @keyframes continentDraw{
+    0%   {opacity:0;stroke-dashoffset:1410;}
+    12%  {opacity:1;stroke-dashoffset:0;}
+    88%  {opacity:1;stroke-dashoffset:0;}
+    99%  {opacity:0;stroke-dashoffset:0;}
+    100% {opacity:0;stroke-dashoffset:1410;}
+  }
+
+  /* State rect — perimeter = 88 (exact, so corners close cleanly) */
+  @keyframes rectDraw{
+    0%   {opacity:0;stroke-dashoffset:88;}
+    12%  {opacity:1;stroke-dashoffset:0;}
+    88%  {opacity:1;stroke-dashoffset:0;}
+    99%  {opacity:0;stroke-dashoffset:0;}
+    100% {opacity:0;stroke-dashoffset:88;}
+  }
+
+  /* Satellite state nodes — staggered fade entry/exit */
+  @keyframes nodeA{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+  @keyframes nodeB{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+  @keyframes nodeC{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+  @keyframes nodeD{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+
+  /* Continuous pulse ring expanding outward from each node */
+  @keyframes dotPulse{
+    0%   {transform:scale(1);   stroke-opacity:.6;}
+    100% {transform:scale(3.4); stroke-opacity:0;}
+  }
+
+  /* Web connections — true draw-on from start point to end point. */
+  @keyframes webDraw{
+    0%   {opacity:0;stroke-dashoffset:var(--len);}
+    12%  {opacity:1;stroke-dashoffset:var(--len);}
+    25%  {opacity:1;stroke-dashoffset:0;}
+    88%  {opacity:1;stroke-dashoffset:0;}
+    99%  {opacity:0;stroke-dashoffset:0;}
+    100% {opacity:0;stroke-dashoffset:var(--len);}
+  }
+  /* Subtle pulse on the web during hold (suggests live regulatory flow) */
+  @keyframes webPulse{
+    0%,100%{stroke-opacity:.95;}
+    50%    {stroke-opacity:.65;}
+  }
+
+  /* Subtle oscillation during hold */
+  @keyframes oscillate{
+    0%,100%{transform:rotate(0deg);}
+    25%{transform:rotate(2deg);}
+    75%{transform:rotate(-2deg);}
+  }
+
+  /* Glow pulse */
+  @keyframes glowPulse{
+    0%,100%{stroke-opacity:1;}
+    50%{stroke-opacity:.85;}
+  }
+
+  .globe-circle{
+    fill:none;stroke:#AF63FF;stroke-width:1.8;
+    stroke-dasharray:1040;stroke-dashoffset:1040;
+    animation:circleDraw 7s linear infinite;
+  }
+  .continent{
+    fill:none;stroke:#8740FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:1410;stroke-dashoffset:1410;
+    animation:continentDraw 7s linear infinite;
+  }
+  .state-rect{
+    fill:none;stroke:#8740FF;stroke-width:1.8;stroke-linejoin:miter;
+    stroke-dasharray:88;stroke-dashoffset:88;
+    animation:rectDraw 7s linear infinite;
+  }
+  .state-node{opacity:0;}
+  .state-node.na{animation:nodeA 7s linear infinite;}
+  .state-node.nb{animation:nodeB 7s linear infinite;}
+  .state-node.nc{animation:nodeC 7s linear infinite;}
+  .state-node.nd{animation:nodeD 7s linear infinite;}
+
+  .node-dot{
+    fill:none;stroke:#C694FE;stroke-width:1.8;
+    transform-box:fill-box;transform-origin:center;
+  }
+  .dot-pulse{
+    fill:none;stroke:#C694FE;stroke-width:1.8;
+    transform-box:fill-box;transform-origin:center;
+    animation:dotPulse 2.2s ease-out infinite;
+  }
+  .state-node.nb .dot-pulse{animation-delay:.4s;}
+  .state-node.nc .dot-pulse{animation-delay:.8s;}
+  .state-node.nd .dot-pulse{animation-delay:1.2s;}
+
+  .web-line{
+    fill:none;stroke:#C694FE;stroke-width:1.8;stroke-linecap:round;
+    stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
+    animation:webDraw 7s linear infinite, webPulse 3.5s ease-in-out infinite;
+  }
+
+  .oscillate-group{
+    transform-box:fill-box;transform-origin:center;
+    animation:oscillate 4s ease-in-out infinite;
+  }
+  svg{
+    animation:glowPulse 3s ease-in-out infinite;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360" overflow="visible">
+
+  <!-- Outer globe circle -->
+  <!-- ghost -->
+  <circle cx="180" cy="180" r="164.7" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="globe-circle" cx="180" cy="180" r="164.7"/>
+
+  <!-- North America continent outline -->
+  <g class="oscillate-group">
+    <!-- ghost -->
+    <path d="
+      M53.45,74.7
+      L110.8,74.7
+      L120.9,64.6
+      L213.75,63.45
+      L217.8,67.5
+      L217.8,81.6
+      L197,101.25
+      L213.75,118
+      L232.7,99
+      L243.7,66.2
+      L270,84.3
+      L278.4,75.9
+      L317.9,109.6
+      L306.6,126.6
+      L283.3,142.2
+      L303.75,142.2
+      L307.8,168.75
+      L279.8,188.4
+      L295.4,188.4
+      L275.4,204.3
+      L284.9,223.2
+      L258.75,229
+      L246.4,209.3
+      L229,226.7
+      L229,252.2
+      L245.7,243.9
+      L261.6,255.9
+      L253.2,270
+      L272.9,289.6
+      L261.6,306.6
+      L233.4,284.1
+      L200.3,262.1
+      L166.7,217.8
+      L154.35,217.8
+      L183.2,256.3
+      L133.2,239.9
+      L98,193.7
+      L129.9,135.6
+      L110.8,116.55
+      L56.25,116.55
+      L35.1,101.7
+    " stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="continent" d="
+      M53.45,74.7
+      L110.8,74.7
+      L120.9,64.6
+      L213.75,63.45
+      L217.8,67.5
+      L217.8,81.6
+      L197,101.25
+      L213.75,118
+      L232.7,99
+      L243.7,66.2
+      L270,84.3
+      L278.4,75.9
+      L317.9,109.6
+      L306.6,126.6
+      L283.3,142.2
+      L303.75,142.2
+      L307.8,168.75
+      L279.8,188.4
+      L295.4,188.4
+      L275.4,204.3
+      L284.9,223.2
+      L258.75,229
+      L246.4,209.3
+      L229,226.7
+      L229,252.2
+      L245.7,243.9
+      L261.6,255.9
+      L253.2,270
+      L272.9,289.6
+      L261.6,306.6
+      L233.4,284.1
+      L200.3,262.1
+      L166.7,217.8
+      L154.35,217.8
+      L183.2,256.3
+      L133.2,239.9
+      L98,193.7
+      L129.9,135.6
+      L110.8,116.55
+      L56.25,116.55
+      L35.1,101.7
+    "/>
+
+    <!-- Small state/region rectangle — drawn as a path starting at the
+         middle of the top edge so dash start/end falls inside an edge
+         (not on a corner), keeping all 4 corners as clean interior joins. -->
+    <!-- ghost -->
+    <path d="M 286,241 L 297,241 L 297,263 L 275,263 L 275,241 Z"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="state-rect" d="M 286,241 L 297,241 L 297,263 L 275,263 L 275,241 Z"/>
+
+    <!-- ═══ COMPLEX WEB OF STATE LICENSING / REGULATION ═══
+         Multiple state-license markers spread across the continent,
+         interconnected by a thin tertiary-color web. Conveys:
+         "a complex web of state licenses, certificates of authority,
+          annual statement filings and regulatory examinations".
+         All nested inside oscillate-group so the web moves with the map. -->
+
+    <!-- Web connections — quadratic-bezier arcs.
+         Control points are TRUE perpendicular offsets from chord midpoint
+         (≈40% of chord length), bowing each arc away from canvas center. -->
+    <!-- A↔B — bows up -->
+    <path d="M 85,93 Q 142,39.2 207,83" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="web-line" style="--len:165" d="M 85,93 Q 142,39.2 207,83"/>
+    <!-- A↔C — bows up-right -->
+    <path d="M 85,93 Q 133.4,100.2 137,149" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="web-line" style="--len:105" d="M 85,93 Q 133.4,100.2 137,149"/>
+    <!-- B↔C — bows up-left -->
+    <path d="M 207,83 Q 145.6,88 137,149" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="web-line" style="--len:130" d="M 207,83 Q 145.6,88 137,149"/>
+    <!-- B↔D — bows right -->
+    <path d="M 207,83 Q 259.6,138.5 217,202" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="web-line" style="--len:160" d="M 207,83 Q 259.6,138.5 217,202"/>
+    <!-- C↔D — bows up-right -->
+    <path d="M 137,149 Q 198.2,143.5 217,202" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="web-line" style="--len:130" d="M 137,149 Q 198.2,143.5 217,202"/>
+
+    <!-- State nodes — circles with pulse ring -->
+    <!-- Node A — Pacific NW -->
+    <circle cx="85" cy="93" r="4" fill="#8740FF" fill-opacity=".15"/>
+    <g class="state-node na">
+      <circle class="dot-pulse" cx="85" cy="93" r="4"/>
+      <circle class="node-dot" cx="85" cy="93" r="4"/>
+    </g>
+
+    <!-- Node B — Northeast -->
+    <circle cx="207" cy="83" r="4" fill="#8740FF" fill-opacity=".15"/>
+    <g class="state-node nb">
+      <circle class="dot-pulse" cx="207" cy="83" r="4"/>
+      <circle class="node-dot" cx="207" cy="83" r="4"/>
+    </g>
+
+    <!-- Node C — Central -->
+    <circle cx="137" cy="149" r="4" fill="#8740FF" fill-opacity=".15"/>
+    <g class="state-node nc">
+      <circle class="dot-pulse" cx="137" cy="149" r="4"/>
+      <circle class="node-dot" cx="137" cy="149" r="4"/>
+    </g>
+
+    <!-- Node D — Southeast inland -->
+    <circle cx="217" cy="202" r="4" fill="#8740FF" fill-opacity=".15"/>
+    <g class="state-node nd">
+      <circle class="dot-pulse" cx="217" cy="202" r="4"/>
+      <circle class="node-dot" cx="217" cy="202" r="4"/>
+    </g>
+  </g>
+
+</svg>
+</body>
+</html>

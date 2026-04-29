@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Speed to Market</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    SPEED TO MARKET (7s loop):
+    Full stopwatch body (circle with 3 gaps where speed lines enter on the left).
+    Display box on top with stem, needle pointing upper-right, 3 speed streaks.
+
+    LOOP — 7s cycle, immediate restart
+      0–12%   staggered draw-in
+      12–88%  hold (needle sweep + speed-line oscillation)
+      88–99%  fade out
+      99–100% reset
+  */
+
+  .draw {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    opacity: 0;
+    animation: drawIn 7s linear infinite;
+  }
+
+  @keyframes drawIn{
+    0%   { opacity:0; stroke-dashoffset:var(--len); }
+    12%  { opacity:1; stroke-dashoffset:0; }
+    88%  { opacity:1; stroke-dashoffset:0; }
+    99%  { opacity:0; stroke-dashoffset:0; }
+    100% { opacity:0; stroke-dashoffset:var(--len); }
+  }
+
+  /* Per-element draw lengths and stagger (70ms increments) */
+  .gauge-main   { --len: 625; }
+  .gauge-arc-1  { --len: 48;  animation-delay: 0.07s; }
+  .gauge-arc-2  { --len: 48;  animation-delay: 0.14s; }
+  .display-box  { --len: 192; animation-delay: 0.21s; }
+  .display-stem { --len: 28;  animation-delay: 0.28s; }
+  .needle       { --len: 92;  animation-delay: 0.35s; }
+  .hub          { --len: 26;  animation-delay: 0.42s; }
+
+  /* Speed lines: only the draw-in here. Slide is on the wrapping group. */
+  .speed-line-1 { --len: 65;  animation-delay: 0.49s; }
+  .speed-line-2 { --len: 72;  animation-delay: 0.56s; }
+  .speed-line-3 { --len: 65;  animation-delay: 0.63s; }
+
+  /* Fluid pendulum: extreme-to-extreme with ease-in-out gives sine-like motion.
+     6 extremes during hold (doubled from previous 3 cycles). */
+  @keyframes slideA {
+    0%, 17%   { transform: translateX(0); }
+    26%       { transform: translateX(12px); }
+    35%       { transform: translateX(-12px); }
+    43%       { transform: translateX(12px); }
+    52%       { transform: translateX(-12px); }
+    61%       { transform: translateX(12px); }
+    69%       { transform: translateX(-12px); }
+    78%, 100% { transform: translateX(0); }
+  }
+
+  @keyframes slideB {
+    0%, 17%   { transform: translateX(0); }
+    26%       { transform: translateX(-12px); }
+    35%       { transform: translateX(12px); }
+    43%       { transform: translateX(-12px); }
+    52%       { transform: translateX(12px); }
+    61%       { transform: translateX(-12px); }
+    69%       { transform: translateX(12px); }
+    78%, 100% { transform: translateX(0); }
+  }
+
+  /* Stopwatch body (circle + display + stem + needle + hub) follows the same
+     horizontal axis with smaller amplitude. Rides with line 2 (slideB phase). */
+  .body-group {
+    animation: slideBody 7s ease-in-out infinite;
+  }
+
+  @keyframes slideBody {
+    0%, 17%   { transform: translateX(0); }
+    26%       { transform: translateX(-6px); }
+    35%       { transform: translateX(6px); }
+    43%       { transform: translateX(-6px); }
+    52%       { transform: translateX(6px); }
+    61%       { transform: translateX(-6px); }
+    69%       { transform: translateX(6px); }
+    78%, 100% { transform: translateX(0); }
+  }
+
+  /* Speed-line wrapper groups carry the slide so ghosts move with their lines */
+  .slide-a { animation: slideA 7s ease-in-out infinite; }
+  .slide-b { animation: slideB 7s ease-in-out infinite; }
+
+  /* Needle sweeps left→right around the circle center (pivot at base of needle).
+     Base needle direction is upper-right (~2 o'clock); rotation -147° puts it at 9 o'clock.
+     Quick ease-in sweep right after entry, then holds at the upper-right position. */
+  .needle-pivot {
+    transform-origin: 213.75px 202.5px;
+    animation: needleSweep 7s ease-in infinite;
+  }
+
+  @keyframes needleSweep {
+    0%, 17%   { transform: rotate(-147deg); }
+    28%, 95%  { transform: rotate(0deg); }
+    100%      { transform: rotate(-147deg); }
+  }
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 360 360):
+  Stopwatch body: center(213.75, 202.5) r=120, full circle with 3 gaps on left
+                  for the 3 horizontal speed lines (y = 146, 202.5, 259).
+  Display box:    rect (178, 32) → (250, 54)
+  Stem:           x=214 from y=54 to y=82
+  Needle:         from (213.75, 202.5) to (290, 154) — points upper-right
+  Hub:            r=4 at center
+  Speed lines (terminate at circle boundary):
+    upper  (y=146):   x = 45 → 107.88
+    middle (y=202.5): x = 22.5 → 93.75
+    lower  (y=259):   x = 45 → 107.88
+
+  Circle gaps on left (6° wide each, ±3° around entry angles):
+    upper gap (208.15°): (111.06, 140.41) → (105.14, 151.46)
+    middle gap (180°):   (93.92, 196.22)  → (93.92, 208.78)
+    lower gap (151.85°): (105.14, 253.54) → (111.06, 264.59)
+
+  Resulting paths:
+    main arc — from upper gap end (111.06, 140.41) CW through top/right/bottom
+               to lower gap start (111.06, 264.59); ~297.7°, length ≈ 623
+    arc-1    — between lower & middle gaps; ~22.15°, length ≈ 46
+    arc-2    — between middle & upper gaps; ~22.15°, length ≈ 46
+-->
+<svg width="360" height="360" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ═══ STOPWATCH BODY (ghosts + animated, all move together) ═══ -->
+  <g class="body-group">
+
+    <!-- ghost: body arcs -->
+    <path d="M111.06,140.41 A120,120 0 1,1 111.06,264.59"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+    <path d="M105.14,253.54 A120,120 0 0,1 93.92,208.78"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+    <path d="M93.92,196.22 A120,120 0 0,1 105.14,151.46"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+
+    <!-- ghost: display box + stem -->
+    <rect x="178" y="32" width="72" height="22" rx="2"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <line x1="214" y1="54" x2="214" y2="82"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+
+    <!-- ghost: hub -->
+    <circle cx="213.75" cy="202.5" r="4"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+    <!-- stopwatch body: main arc (~297°, top + right + bottom) -->
+    <path class="draw gauge-main"
+          d="M111.06,140.41 A120,120 0 1,1 111.06,264.59"
+          stroke="#8740FF" stroke-width="1.8"/>
+
+    <!-- stopwatch body: small arc between lower & middle gaps -->
+    <path class="draw gauge-arc-1"
+          d="M105.14,253.54 A120,120 0 0,1 93.92,208.78"
+          stroke="#8740FF" stroke-width="1.8"/>
+
+    <!-- stopwatch body: small arc between middle & upper gaps -->
+    <path class="draw gauge-arc-2"
+          d="M93.92,196.22 A120,120 0 0,1 105.14,151.46"
+          stroke="#8740FF" stroke-width="1.8"/>
+
+    <!-- display box at top -->
+    <rect class="draw display-box"
+          x="178" y="32" width="72" height="22" rx="2"
+          stroke="#8740FF" stroke-width="1.8"/>
+
+    <!-- stem from display down to body -->
+    <line class="draw display-stem"
+          x1="214" y1="54" x2="214" y2="82"
+          stroke="#AF63FF" stroke-width="1.8"/>
+
+    <!-- needle pointing upper-right; rotates around its base (circle center).
+         Ghost lives inside the pivot so it follows the rotation too. -->
+    <g class="needle-pivot">
+      <line x1="213.75" y1="202.5" x2="290" y2="154"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+      <line class="draw needle"
+            x1="213.75" y1="202.5" x2="290" y2="154"
+            stroke="#AF63FF" stroke-width="1.8"/>
+    </g>
+
+    <!-- hub dot at needle base -->
+    <circle class="draw hub"
+            cx="213.75" cy="202.5" r="4"
+            stroke="#8740FF" stroke-width="1.8"/>
+
+  </g>
+
+  <!-- ═══ SPEED LINES (each pair oscillates as a unit) ═══ -->
+
+  <g class="slide-a">
+    <line x1="45" y1="146" x2="107.88" y2="146"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="draw speed-line-1"
+          x1="45" y1="146" x2="107.88" y2="146"
+          stroke="#AF63FF" stroke-width="1.8"/>
+  </g>
+
+  <g class="slide-b">
+    <line x1="22.5" y1="202.5" x2="93.75" y2="202.5"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="draw speed-line-2"
+          x1="22.5" y1="202.5" x2="93.75" y2="202.5"
+          stroke="#C694FE" stroke-width="1.8"/>
+  </g>
+
+  <g class="slide-a">
+    <line x1="45" y1="259" x2="107.88" y2="259"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="draw speed-line-3"
+          x1="45" y1="259" x2="107.88" y2="259"
+          stroke="#AF63FF" stroke-width="1.8"/>
+  </g>
+
+
+</svg>
+</body>
+</html>

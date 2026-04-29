@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Emergency & Temporary Permit Management</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    Alarm — Emergency & Temporary Permit Management
+    LOOP — 7s total cycle
+    0–12%   staggered entry (center dot, inner arcs, mid arcs, outer arcs)
+    12–88%  hold (signal pulse + echo ripple)
+    88–99%  fade out
+    99–100% invisible reset (immediate restart)
+
+    Concentric parenthesis arcs radiate from center (180,180).
+    Each pair spans ±55° around the horizontal axis (110° total) for the
+    elongated paren look, with a single radar-style ripple emanating outward.
+
+    Radii:  inner r≈52.2   mid r≈116.55   outer r≈172.8
+  */
+
+  /* ── keyframes ── */
+
+  @keyframes reveal{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+
+  /* Center dot scale-in */
+  @keyframes centerScale{
+    0%   {opacity:0; transform:scale(0);}
+    12%  {opacity:1; transform:scale(1);}
+    88%  {opacity:1; transform:scale(1);}
+    99%  {opacity:0; transform:scale(0);}
+    100% {opacity:0; transform:scale(0);}
+  }
+
+  /* Inner arc draw: length ≈ 100, buffer 110 */
+  @keyframes innerArcDraw{
+    0%   {opacity:0; stroke-dashoffset:110;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:110;}
+  }
+
+  /* Mid arc draw: length ≈ 224, buffer 240 */
+  @keyframes midArcDraw{
+    0%   {opacity:0; stroke-dashoffset:240;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:240;}
+  }
+
+  /* Outer arc draw: length ≈ 332, buffer 350 */
+  @keyframes outerArcDraw{
+    0%   {opacity:0; stroke-dashoffset:350;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:350;}
+  }
+
+  /* Signal pulse — arcs brighten in sequence during hold */
+  @keyframes signalPulse{
+    0%  {stroke-opacity:.6;}
+    15% {stroke-opacity:1;}
+    30% {stroke-opacity:.6;}
+    100%{stroke-opacity:.6;}
+  }
+  @keyframes signalPulse2{
+    0%  {stroke-opacity:.6;}
+    25% {stroke-opacity:.6;}
+    40% {stroke-opacity:1;}
+    55% {stroke-opacity:.6;}
+    100%{stroke-opacity:.6;}
+  }
+  @keyframes signalPulse3{
+    0%  {stroke-opacity:.6;}
+    50% {stroke-opacity:.6;}
+    65% {stroke-opacity:1;}
+    80% {stroke-opacity:.6;}
+    100%{stroke-opacity:.6;}
+  }
+
+  /* Center dot breathing */
+  @keyframes centerPulse{
+    0%  {transform:scale(1);}
+    50% {transform:scale(1.4);}
+    100%{transform:scale(1);}
+  }
+
+  /* Echo ripple — single radar ping expanding outward from center. */
+  @keyframes echoRipple{
+    0%   {transform:scale(1);   stroke-opacity:.6;}
+    100% {transform:scale(3.4); stroke-opacity:0;}
+  }
+
+  /* ── assignments ── */
+
+  /* Center dot */
+  .center-dot{
+    transform-box:fill-box; transform-origin:center;
+    animation: centerScale 7s linear 0s infinite, centerPulse 2s ease-in-out 2s infinite;
+  }
+
+  /* Echo ripple ring — single radar ping expanding outward */
+  .echo-ripple{
+    transform-box:fill-box; transform-origin:center;
+    animation: reveal 7s linear 0s infinite,
+               echoRipple 2.2s ease-out 0s infinite;
+  }
+
+  /* Inner arcs — left and right */
+  .inner-arc-l, .inner-arc-r{
+    stroke-dasharray:110;
+    animation: innerArcDraw 7s linear 0.15s infinite,
+               signalPulse 1.5s ease-in-out 2s infinite;
+  }
+
+  /* Middle arcs */
+  .mid-arc-l, .mid-arc-r{
+    stroke-dasharray:240;
+    animation: midArcDraw 7s linear 0.35s infinite,
+               signalPulse2 1.5s ease-in-out 2s infinite;
+  }
+
+  /* Outer arcs */
+  .outer-arc-l, .outer-arc-r{
+    stroke-dasharray:350;
+    animation: outerArcDraw 7s linear 0.55s infinite,
+               signalPulse3 1.5s ease-in-out 2s infinite;
+  }
+
+</style>
+</head>
+<body>
+<!--
+  Alarm — concentric parenthesis arcs radiating from center (180,180).
+  Each arc spans ±55° around the horizontal axis so the shapes read as
+  elongated parentheses. Three staggered ripple rings echo outward from
+  the center dot, passing through every layer before fading.
+
+  Arc endpoints (from angle 180±55° around center 180,180):
+    Inner  r=52.2   : (150.06, 137.24) – (127.80, 180) – (150.06, 222.76)  left
+                     (209.94, 137.24) – (232.20, 180) – (209.94, 222.76)  right
+    Middle r=116.55 : (113.15,  84.52) – ( 63.45, 180) – (113.15, 275.48)  left
+                     (246.85,  84.52) – (296.55, 180) – (246.85, 275.48)  right
+    Outer  r=172.80 : ( 80.89,  38.44) – (  7.20, 180) – ( 80.89, 321.56)  left
+                     (279.11,  38.44) – (352.80, 180) – (279.11, 321.56)  right
+-->
+<svg width="360" height="360" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ═══════════ ANIMATED SHAPES ═══════════ -->
+
+  <!-- Echo ripple ring from center -->
+  <circle class="echo-ripple" cx="180" cy="180" r="12"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <circle cx="180" cy="180" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Center dot -->
+  <circle class="center-dot" cx="180" cy="180" r="4"
+          stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <path d="M150.06,222.76
+           A 52.2,52.2 0 0,1 127.80,180
+           A 52.2,52.2 0 0,1 150.06,137.24"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Inner arcs — ±55° around horizontal, r=52.2 -->
+  <path class="inner-arc-l"
+        d="M150.06,222.76
+           A 52.2,52.2 0 0,1 127.80,180
+           A 52.2,52.2 0 0,1 150.06,137.24"
+        stroke="#8740FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M209.94,137.24
+           A 52.2,52.2 0 0,1 232.20,180
+           A 52.2,52.2 0 0,1 209.94,222.76"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <path class="inner-arc-r"
+        d="M209.94,137.24
+           A 52.2,52.2 0 0,1 232.20,180
+           A 52.2,52.2 0 0,1 209.94,222.76"
+        stroke="#8740FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M113.15,275.48
+           A 116.55,116.55 0 0,1 63.45,180
+           A 116.55,116.55 0 0,1 113.15,84.52"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Middle arcs — ±55° around horizontal, r=116.55 -->
+  <path class="mid-arc-l"
+        d="M113.15,275.48
+           A 116.55,116.55 0 0,1 63.45,180
+           A 116.55,116.55 0 0,1 113.15,84.52"
+        stroke="#AF63FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M246.85,84.52
+           A 116.55,116.55 0 0,1 296.55,180
+           A 116.55,116.55 0 0,1 246.85,275.48"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <path class="mid-arc-r"
+        d="M246.85,84.52
+           A 116.55,116.55 0 0,1 296.55,180
+           A 116.55,116.55 0 0,1 246.85,275.48"
+        stroke="#AF63FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M80.89,321.56
+           A 172.8,172.8 0 0,1 7.20,180
+           A 172.8,172.8 0 0,1 80.89,38.44"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Outer arcs — ±55° around horizontal, r=172.8 -->
+  <path class="outer-arc-l"
+        d="M80.89,321.56
+           A 172.8,172.8 0 0,1 7.20,180
+           A 172.8,172.8 0 0,1 80.89,38.44"
+        stroke="#C694FE" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M279.11,38.44
+           A 172.8,172.8 0 0,1 352.80,180
+           A 172.8,172.8 0 0,1 279.11,321.56"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <path class="outer-arc-r"
+        d="M279.11,38.44
+           A 172.8,172.8 0 0,1 352.80,180
+           A 172.8,172.8 0 0,1 279.11,321.56"
+        stroke="#C694FE" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+</svg>
+</body>
+</html>

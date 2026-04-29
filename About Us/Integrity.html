@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Integrity Pictogram</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /* Dashed circle rotates around its center; the dash pattern morphs
+     so the circle gradually becomes a continuous line, then back. */
+  @keyframes spin{
+    from { transform: rotate(0deg);   }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes morph{
+    0%, 70%, 100% { stroke-dasharray: 2.5 2.5; }
+    85%           { stroke-dasharray: 230 0;   }
+  }
+
+  .pictogram{ width:76px; height:76px; }
+
+  .ring{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      spin 6s linear infinite,
+      morph 6s ease-in-out infinite;
+    will-change: transform, stroke-dasharray;
+  }
+</style>
+</head>
+<body>
+
+<!--
+  Color (#F5F5F5) and 76×76 dimensions preserved from Figma.
+  The inner arrow path is kept exactly as-is from the original SVG;
+  only the perimeter is replaced by a stroked dashed circle that
+  rotates and morphs into a continuous line.
+-->
+<svg class="pictogram" width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip0_integrity)">
+
+    <!-- Dashed perimeter (rotating + morphing) -->
+    <circle class="ring" cx="38" cy="38" r="36.5"
+            stroke="#F5F5F5" stroke-width="1.71" fill="none"/>
+
+    <!-- Inner arrow — preserved exactly from the original Figma path -->
+    <path fill="#F5F5F5"
+      d="M51.1285 45.2694L63.8633 31.7747C65.3453 30.2903 65.3477 27.8725 63.8633 26.3834C62.4193 24.9442 59.8662 24.9845 58.5148 26.3454L48.3284 35.2659C48.117 33.7673 46.6327 32.3945 45.1222 32.3945H28.4972C22.4314 32.3945 18.5887 36.1162 18.1612 42.3767L11.2665 49.2689L12.4754 50.4802L19.6004 43.3552C19.75 43.2055 19.8403 43.0037 19.8498 42.7923C20.1182 37.2704 23.2698 34.1045 28.4995 34.1045H45.1245C45.8062 34.1045 46.6445 34.9429 46.6445 35.6245C46.6445 36.2444 46.4735 36.7693 46.1268 37.1944L45.4879 37.7525C44.8965 38.1278 44.1033 38.332 43.2483 38.332H33.2495V40.042H43.2483C44.4762 40.042 45.5924 39.7333 46.4759 39.1514C46.806 38.9353 47.0958 38.6835 47.3404 38.4033L59.6833 27.5947C60.4765 26.8014 61.8588 26.8014 62.652 27.5947C63.4714 28.414 63.4714 29.7488 62.6354 30.5848L49.9007 44.0772C49.3805 44.5997 48.6942 44.9322 47.9793 45.0224L33.1545 46.6517C32.9598 46.673 32.7793 46.7585 32.6439 46.8963L30.2689 49.2713L31.4778 50.4825L33.6414 48.3189L48.1788 46.7229C49.2832 46.5828 50.3234 46.0745 51.1285 45.2694Z"/>
+
+  </g>
+  <defs>
+    <clipPath id="clip0_integrity">
+      <rect width="76" height="76" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>
+
+</body>
+</html>

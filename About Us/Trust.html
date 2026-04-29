@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Trust Pictogram</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  .pictogram{
+    width:76px; height:76px;
+  }
+
+  /* Only the square (4 lines forming the box outline) floats. The hand stays static. */
+  @keyframes float{
+    0%, 100% { transform: translateY(-3px); }
+    50%      { transform: translateY(3px); }
+  }
+
+  .square{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: float 4s ease-in-out infinite;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<!-- Geometry, color (#F5F5F5) and dimensions (76x76) preserved from Figma 8739:45267. -->
+<svg class="pictogram" width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g clip-path="url(#clip0_trust)">
+
+    <!-- Hand / cradle (static) -->
+    <path fill="#F5F5F5"
+      d="M26.7403 53.0855C20.5344 53.0855 15.4377 57.9353 15.1384 64.1293L15.1242 64.4594L7.72841 71.8552L6.51953 70.6439L13.4498 63.7113C13.9557 56.7668 19.7293 51.3732 26.7379 51.3732H45.1442C46.9254 51.3732 48.3742 52.8219 48.3742 54.6032C48.3742 54.7647 48.367 54.9285 48.3528 55.0877L60.2468 45.4238C61.7074 43.9489 64.5503 43.8895 66.1392 45.4832C66.9348 46.2764 67.3742 47.3333 67.3742 48.4614C67.3742 49.5872 66.9348 50.644 66.1392 51.442L51.6469 65.9343C50.7729 66.8059 49.6163 67.3735 48.386 67.5303L31.2908 69.6654L29.1129 71.8528L27.9017 70.6463L30.4952 68.0409L48.1723 65.8298C49.0249 65.7229 49.83 65.3287 50.4357 64.7207L64.9279 50.2284C65.4005 49.7558 65.6642 49.1264 65.6642 48.459C65.6642 47.7893 65.4053 47.1623 64.9303 46.6897C63.9827 45.742 62.3368 45.7444 61.3892 46.6897L46.3222 58.9352L46.3198 58.9328C45.3555 59.7284 44.1158 60.2058 42.7715 60.2058H30.8942V58.4934H42.7715C44.9162 58.4934 46.6618 56.7478 46.6618 54.6008C46.6618 53.76 45.9802 53.0784 45.1418 53.0784H26.7403V53.0855Z"/>
+
+    <!-- Square (top + bottom + left + right) — floats together -->
+    <g class="square">
+      <path fill="#F5F5F5" d="M49.8752 7.97953H26.1252V6.26953H49.8752V7.97953Z"/>
+      <path fill="#F5F5F5" d="M22.2302 35.6245H20.5202V11.8745H22.2302V35.6245Z"/>
+      <path fill="#F5F5F5" d="M55.4802 35.6245H53.7702V11.8745H55.4825L55.4802 35.6245Z"/>
+      <path fill="#F5F5F5" d="M49.8752 41.2295H26.1252V39.5195H49.8752V41.2295Z"/>
+    </g>
+
+  </g>
+  <defs>
+    <clipPath id="clip0_trust">
+      <rect width="76" height="76" fill="white"/>
+    </clipPath>
+  </defs>
+</svg>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Regulatory Compliance &amp; Reporting</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    Regulatory Compliance & Reporting — stack of 3 documents.
+    Papers stay fixed in place; only the stroke draws in/out.
+    Entry order:  front → mid → back (staggered)
+    Exit order:   back → mid → front (mirrored — inverse of entry)
+
+    LOOP — 7s total
+      0–12%   staggered draw-in   (front 0-10, mid 1-11, back 2-12)
+      12–88%  hold
+      88–99%  staggered draw-out  (back 88-95, mid 89-96, front 90-97)
+      99–100% reset
+  */
+
+  .draw {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dashoffset: var(--len);
+    stroke-dasharray: var(--len);
+    opacity: 0;
+    animation-duration: 7s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .front-doc   { --len: 920; animation-name: paperDrawF; }
+  .fold-crease { --len: 65;  animation-name: paperDrawF; }
+  .mid-peek    { --len: 500; animation-name: paperDrawM; }
+  .back-peek   { --len: 500; animation-name: paperDrawB; }
+
+  /* Front: first in (5-15%), last out (80-95%) */
+  @keyframes paperDrawF{
+    0%        { stroke-dashoffset: var(--len); opacity: 0; }
+    1%        { opacity: 1; }
+    10%       { stroke-dashoffset: 0; opacity: 1; }
+    88%       { stroke-dashoffset: 0; opacity: 1; }
+    97%       { stroke-dashoffset: var(--len); opacity: 1; }
+    99%, 100% { stroke-dashoffset: var(--len); opacity: 0; }
+  }
+
+  /* Mid: second in (6-16%), second out (79-94%) */
+  @keyframes paperDrawM{
+    0%, 1%    { stroke-dashoffset: var(--len); opacity: 0; }
+    2%        { opacity: 1; }
+    11%       { stroke-dashoffset: 0; opacity: 1; }
+    89%       { stroke-dashoffset: 0; opacity: 1; }
+    96%       { stroke-dashoffset: var(--len); opacity: 1; }
+    98%, 100% { stroke-dashoffset: var(--len); opacity: 0; }
+  }
+
+  /* Back: last in (7-17%), first out (78-93%) */
+  @keyframes paperDrawB{
+    0%, 2%    { stroke-dashoffset: var(--len); opacity: 0; }
+    3%        { opacity: 1; }
+    12%       { stroke-dashoffset: 0; opacity: 1; }
+    88%       { stroke-dashoffset: 0; opacity: 1; }
+    95%       { stroke-dashoffset: var(--len); opacity: 1; }
+    97%, 100% { stroke-dashoffset: var(--len); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ═══ GHOST OUTLINES (static) ═══ -->
+
+  <!-- Back doc ghost -->
+  <path d="M285.3,71.55 L299.7,71.55 L299.7,333.45 L94.05,333.45 L94.05,319.05"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Middle doc ghost -->
+  <path d="M262.8,49.05 L277.2,49.05 L277.2,310.95 L71.55,310.95 L71.55,296.55"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Front doc ghost -->
+  <path d="M157.5,288.45 L60.3,288.45 L60.3,82.8 L112.5,82.8
+           C114.739,82.8 116.55,80.9888 116.55,78.75
+           L116.55,26.55 L254.7,26.55 L254.7,288.45 Z"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linejoin="round"/>
+
+  <!-- Front doc fold ghost -->
+  <line x1="108.45" y1="32.28" x2="66.03" y2="74.7"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round"/>
+
+  <!-- ═══ ANIMATED STROKES (draw-in only) ═══ -->
+
+  <!-- Front doc (first to draw) -->
+  <path class="draw front-doc"
+        d="M157.5,288.45 L60.3,288.45 L60.3,82.8 L112.5,82.8
+           C114.739,82.8 116.55,80.9888 116.55,78.75
+           L116.55,26.55 L254.7,26.55 L254.7,288.45 Z"
+        stroke="#8740FF" stroke-width="1.8"/>
+
+  <line class="draw fold-crease"
+        x1="108.45" y1="32.28" x2="66.03" y2="74.7"
+        stroke="#AF63FF" stroke-width="1.8"/>
+
+  <!-- Middle doc (right + bottom edges visible behind front doc) -->
+  <path class="draw mid-peek"
+        d="M262.8,49.05 L277.2,49.05 L277.2,310.95 L71.55,310.95 L71.55,296.55"
+        stroke="#AF63FF" stroke-width="1.8"/>
+
+  <!-- Back doc (right + bottom edges visible behind middle doc) -->
+  <path class="draw back-peek"
+        d="M285.3,71.55 L299.7,71.55 L299.7,333.45 L94.05,333.45 L94.05,319.05"
+        stroke="#AF63FF" stroke-width="1.8"/>
+
+</svg>
+</body>
+</html>

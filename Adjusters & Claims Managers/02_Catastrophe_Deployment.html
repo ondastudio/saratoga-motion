@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Catastrophe Deployment Animated</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    Content-delivery-network pictogram — Catastrophe Deployment
+    LOOP — 7s total cycle
+    0–12%   staggered entry (arcs, spokes, nodes)
+    12–88%  hold (glow + node-scale pulse + ring ripple cascade)
+    88–99%  fade out
+    99–100% invisible reset (immediate restart)
+
+    Spokes are trimmed 12 units at each endpoint so they never touch the
+    node rings/dots — line stops before each dot, continues after the gap.
+
+    Each node has a ring pulse (canonical ripple from Unify):
+    scale 1→3.4, opacity .6→0, 2.2s ease-out, cascading 0.27s per node.
+  */
+
+  /* ── ARC DRAW-IN (outer circle segments) ── */
+  /* Each arc ≈ 52° at r=156, arc length ≈ 141. dasharray = 145 */
+  @keyframes arcDraw{
+    0%   {opacity:0; stroke-dashoffset:145;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:145;}
+  }
+
+  /* ── SPOKE DRAW-IN (trimmed: short ≈42, long ≈67) ── */
+  @keyframes spokeDrawShort{
+    0%   {opacity:0; stroke-dashoffset:45;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:45;}
+  }
+  @keyframes spokeDrawLong{
+    0%   {opacity:0; stroke-dashoffset:70;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:70;}
+  }
+
+  /* ── OUTER NODE REVEAL ── */
+  @keyframes outerReveal{
+    0%   {opacity:0; transform:scale(0);}
+    12%  {opacity:1; transform:scale(1);}
+    88%  {opacity:1; transform:scale(1);}
+    99%  {opacity:0; transform:scale(0);}
+    100% {opacity:0; transform:scale(0);}
+  }
+
+  /* ── INNER NODE REVEAL ── */
+  @keyframes innerReveal{
+    0%   {opacity:0; transform:scale(0);}
+    12%  {opacity:1; transform:scale(1);}
+    88%  {opacity:1; transform:scale(1);}
+    99%  {opacity:0; transform:scale(0);}
+    100% {opacity:0; transform:scale(0);}
+  }
+
+  /* ── GLOW PULSE during hold ── */
+  @keyframes glowPulse{
+    0%  {stroke-opacity:1;}
+    25% {stroke-opacity:.75;}
+    50% {stroke-opacity:1;}
+    75% {stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* ── NODE GLOW (subtle scale pulse) ── */
+  @keyframes nodeGlow{
+    0%  {transform:scale(1);}
+    50% {transform:scale(1.1);}
+    100%{transform:scale(1);}
+  }
+
+  /* ── RING PULSE (canonical ripple from Unify) ── */
+  @keyframes ripple{
+    0%   {transform:scale(1);   opacity:.6;}
+    100% {transform:scale(3.4); opacity:0;}
+  }
+
+  /* ── ARC ASSIGNMENTS ── */
+  .arc{
+    stroke-dasharray:145;
+    animation: arcDraw 7s linear infinite, glowPulse 3.5s ease-in-out 2s infinite;
+  }
+  .arc-1{ animation-delay:0s,    2.0s; }
+  .arc-2{ animation-delay:0.05s, 2.1s; }
+  .arc-3{ animation-delay:0.10s, 2.2s; }
+  .arc-4{ animation-delay:0.15s, 2.3s; }
+  .arc-5{ animation-delay:0.20s, 2.4s; }
+  .arc-6{ animation-delay:0.25s, 2.5s; }
+
+  /* ── SPOKE ASSIGNMENTS ── */
+  /* Long spokes (vertical len=66, diagonal-to-outer len≈66.7) */
+  .spoke-long{
+    stroke-dasharray:70;
+    animation: spokeDrawLong 7s linear infinite;
+  }
+  /* Short spokes (inner diagonals len≈41.6) */
+  .spoke-short{
+    stroke-dasharray:45;
+    animation: spokeDrawShort 7s linear infinite;
+  }
+
+  .sp-1{ animation-delay:0.0s; }
+  .sp-2{ animation-delay:0.04s; }
+  .sp-3{ animation-delay:0.08s; }
+  .sp-4{ animation-delay:0.12s; }
+  .sp-5{ animation-delay:0.16s; }
+  .sp-6{ animation-delay:0.20s; }
+  .sp-7{ animation-delay:0.24s; }
+  .sp-8{ animation-delay:0.28s; }
+  .sp-9{ animation-delay:0.32s; }
+  .sp-10{ animation-delay:0.36s; }
+
+  /* ── OUTER NODE ASSIGNMENTS ── */
+  .outer-node{
+    transform-box:fill-box; transform-origin:center;
+    animation: outerReveal 7s linear infinite, nodeGlow 3s ease-in-out 2s infinite;
+  }
+  .on-1{ animation-delay:0s,    2.0s; }
+  .on-2{ animation-delay:0.05s, 2.1s; }
+  .on-3{ animation-delay:0.10s, 2.2s; }
+  .on-4{ animation-delay:0.15s, 2.3s; }
+  .on-5{ animation-delay:0.20s, 2.4s; }
+  .on-6{ animation-delay:0.25s, 2.5s; }
+
+  /* ── INNER NODE ASSIGNMENTS ── */
+  .inner-node{
+    transform-box:fill-box; transform-origin:center;
+    animation: innerReveal 7s linear infinite, nodeGlow 3s ease-in-out 2.2s infinite;
+  }
+  .in-1{ animation-delay:0s,    2.2s; }
+  .in-2{ animation-delay:0.05s, 2.3s; }
+  .in-3{ animation-delay:0.10s, 2.4s; }
+  .in-4{ animation-delay:0.15s, 2.5s; }
+  .in-5{ animation-delay:0.20s, 2.6s; }
+  .in-6{ animation-delay:0.25s, 2.7s; }
+
+  /* ── RIPPLE CASCADE — one ring per node, 0.27s stagger (Unify pattern) ── */
+  .rip   { transform-box:fill-box; transform-origin:center; }
+  .rip-1 { animation: ripple 2.2s ease-out 2.40s infinite; }
+  .rip-2 { animation: ripple 2.2s ease-out 2.67s infinite; }
+  .rip-3 { animation: ripple 2.2s ease-out 2.94s infinite; }
+  .rip-4 { animation: ripple 2.2s ease-out 3.21s infinite; }
+  .rip-5 { animation: ripple 2.2s ease-out 3.48s infinite; }
+  .rip-6 { animation: ripple 2.2s ease-out 3.75s infinite; }
+  .rip-7 { animation: ripple 2.2s ease-out 4.02s infinite; }
+  .rip-8 { animation: ripple 2.2s ease-out 4.29s infinite; }
+  .rip-9 { animation: ripple 2.2s ease-out 4.56s infinite; }
+  .rip-10{ animation: ripple 2.2s ease-out 4.83s infinite; }
+  .rip-11{ animation: ripple 2.2s ease-out 5.10s infinite; }
+  .rip-12{ animation: ripple 2.2s ease-out 5.37s infinite; }
+</style>
+</head>
+<body>
+<!--
+  Content-delivery-network — Catastrophe Deployment
+  Outer circle (r=156, center 180,180) split into 6 arcs with 4° gaps at node positions.
+  6 outer nodes + 6 inner nodes, 10 spokes (trimmed at each end).
+  Each node has a ring ripple (Unify canonical: r=7.5, scale 1→3.4, opacity .6→0).
+  All coordinates from Figma SVG path data (viewBox 0 0 360 360).
+-->
+<svg width="360" height="360" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ══════════════════════════════════════════
+       LAYER 1 — OUTER CIRCLE ARCS (6 segments)
+       r=156, center (180,180), 4° gap at each node
+       ══════════════════════════════════════════ -->
+
+  <!-- ghost -->
+  <path d="M 190.88,24.38 A 156,156 0 0 1 308.93,92.18"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 1: top → top-right (−86° to −34.3°) -->
+  <path class="arc arc-1"
+        d="M 190.88,24.38 A 156,156 0 0 1 308.93,92.18"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M 319.90,110.98 A 156,156 0 0 1 319.90,249.02"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 2: top-right → right (−26.3° to 26.3°) -->
+  <path class="arc arc-2"
+        d="M 319.90,110.98 A 156,156 0 0 1 319.90,249.02"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M 308.93,267.82 A 156,156 0 0 1 190.88,335.62"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 3: right → bottom (34.3° to 86°) -->
+  <path class="arc arc-3"
+        d="M 308.93,267.82 A 156,156 0 0 1 190.88,335.62"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M 169.12,335.62 A 156,156 0 0 1 51.07,267.82"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 4: bottom → bottom-left (94° to 145.7°) -->
+  <path class="arc arc-4"
+        d="M 169.12,335.62 A 156,156 0 0 1 51.07,267.82"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M 40.10,249.02 A 156,156 0 0 1 40.10,110.98"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 5: bottom-left → top-left (153.7° to 206.3°) -->
+  <path class="arc arc-5"
+        d="M 40.10,249.02 A 156,156 0 0 1 40.10,110.98"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M 51.07,92.18 A 156,156 0 0 1 169.12,24.38"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 6: top-left → top (214.3° to 266°) -->
+  <path class="arc arc-6"
+        d="M 51.07,92.18 A 156,156 0 0 1 169.12,24.38"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+
+  <!-- ══════════════════════════════════════════
+       LAYER 2 — SPOKE CONNECTIONS (10 lines)
+       Each spoke trimmed 12 units at each endpoint:
+       lines never touch the node rings/dots.
+       ══════════════════════════════════════════ -->
+
+  <!-- ghost -->
+  <line x1="180" y1="100.5" x2="180" y2="34.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 1: Node7 → Node1 — vertical up (trimmed) -->
+  <line class="spoke-long sp-1" x1="180" y1="100.5" x2="180" y2="34.5"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="180" y1="259.5" x2="180" y2="325.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 2: Node8 → Node4 — vertical down (trimmed) -->
+  <line class="spoke-long sp-2" x1="180" y1="259.5" x2="180" y2="325.5"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="190.29" y1="118.67" x2="225.96" y2="140.08"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 3: Node7 → Node9 — diagonal (trimmed) -->
+  <line class="spoke-short sp-3" x1="190.29" y1="118.67" x2="225.96" y2="140.08"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="169.71" y1="118.67" x2="134.04" y2="140.08"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 4: Node7 → Node11 — diagonal (trimmed) -->
+  <line class="spoke-short sp-4" x1="169.71" y1="118.67" x2="134.04" y2="140.08"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="190.29" y1="241.33" x2="225.96" y2="219.92"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 5: Node8 → Node10 — diagonal (trimmed) -->
+  <line class="spoke-short sp-5" x1="190.29" y1="241.33" x2="225.96" y2="219.92"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="169.71" y1="241.33" x2="134.04" y2="219.92"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 6: Node8 → Node12 — diagonal (trimmed) -->
+  <line class="spoke-short sp-6" x1="169.71" y1="241.33" x2="134.04" y2="219.92"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="246.67" y1="140.30" x2="304.58" y2="107.20"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 7: Node9 → Node2 — diagonal to outer (trimmed) -->
+  <line class="spoke-long sp-7" x1="246.67" y1="140.30" x2="304.58" y2="107.20"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="246.67" y1="219.70" x2="304.58" y2="252.80"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 8: Node10 → Node3 — diagonal to outer (trimmed) -->
+  <line class="spoke-long sp-8" x1="246.67" y1="219.70" x2="304.58" y2="252.80"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="113.33" y1="140.30" x2="55.42" y2="107.20"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 9: Node11 → Node6 — diagonal to outer (trimmed) -->
+  <line class="spoke-long sp-9" x1="113.33" y1="140.30" x2="55.42" y2="107.20"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="113.33" y1="219.70" x2="55.42" y2="252.80"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" stroke-linecap="round"/>
+  <!-- Spoke 10: Node12 → Node5 — diagonal to outer (trimmed) -->
+  <line class="spoke-long sp-10" x1="113.33" y1="219.70" x2="55.42" y2="252.80"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+
+  <!-- ══════════════════════════════════════════
+       LAYER 3 — OUTER NODES (6)
+       Each: ripple + ring r=7.5 (#AF63FF) + dot r=3 (#C694FE)
+       ══════════════════════════════════════════ -->
+
+  <!-- Outer Node 1: (180, 22.5) — top -->
+  <g class="outer-node on-1">
+    <!-- ghost -->
+    <circle cx="180" cy="22.5" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-1" cx="180" cy="22.5" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="22.5" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="22.5" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Outer Node 2: (315, 101.25) — top-right -->
+  <g class="outer-node on-2">
+    <!-- ghost -->
+    <circle cx="315" cy="101.25" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-2" cx="315" cy="101.25" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="315" cy="101.25" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="315" cy="101.25" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Outer Node 3: (315, 258.75) — right -->
+  <g class="outer-node on-3">
+    <!-- ghost -->
+    <circle cx="315" cy="258.75" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-3" cx="315" cy="258.75" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="315" cy="258.75" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="315" cy="258.75" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Outer Node 4: (180, 337.5) — bottom -->
+  <g class="outer-node on-4">
+    <!-- ghost -->
+    <circle cx="180" cy="337.5" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-4" cx="180" cy="337.5" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="337.5" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="337.5" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Outer Node 5: (45, 258.75) — bottom-left -->
+  <g class="outer-node on-5">
+    <!-- ghost -->
+    <circle cx="45" cy="258.75" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-5" cx="45" cy="258.75" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="45" cy="258.75" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="45" cy="258.75" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Outer Node 6: (45, 101.25) — top-left -->
+  <g class="outer-node on-6">
+    <!-- ghost -->
+    <circle cx="45" cy="101.25" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-6" cx="45" cy="101.25" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="45" cy="101.25" r="7.5"
+            stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="45" cy="101.25" r="2.5" fill="#C694FE"/>
+  </g>
+
+
+  <!-- ══════════════════════════════════════════
+       LAYER 4 — INNER NODES (6)
+       Each: ripple + ring r=7.5 (#8740FF) + dot r=3 (#C694FE)
+       ══════════════════════════════════════════ -->
+
+  <!-- Inner Node 7: (180, 112.5) — upper center -->
+  <g class="inner-node in-1">
+    <!-- ghost -->
+    <circle cx="180" cy="112.5" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-7" cx="180" cy="112.5" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="112.5" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="112.5" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Inner Node 8: (180, 247.5) — lower center -->
+  <g class="inner-node in-2">
+    <!-- ghost -->
+    <circle cx="180" cy="247.5" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-8" cx="180" cy="247.5" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="247.5" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="180" cy="247.5" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Inner Node 9: (236.25, 146.25) — mid-right upper -->
+  <g class="inner-node in-3">
+    <!-- ghost -->
+    <circle cx="236.25" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-9" cx="236.25" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="236.25" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="236.25" cy="146.25" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Inner Node 10: (236.25, 213.75) — mid-right lower -->
+  <g class="inner-node in-4">
+    <!-- ghost -->
+    <circle cx="236.25" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-10" cx="236.25" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="236.25" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="236.25" cy="213.75" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Inner Node 11: (123.75, 146.25) — mid-left upper -->
+  <g class="inner-node in-5">
+    <!-- ghost -->
+    <circle cx="123.75" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-11" cx="123.75" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="123.75" cy="146.25" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="123.75" cy="146.25" r="2.5" fill="#C694FE"/>
+  </g>
+
+  <!-- Inner Node 12: (123.75, 213.75) — mid-left lower -->
+  <g class="inner-node in-6">
+    <!-- ghost -->
+    <circle cx="123.75" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="rip rip-12" cx="123.75" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="123.75" cy="213.75" r="7.5"
+            stroke="#8740FF" stroke-width="1.8" fill="none"/>
+    <circle cx="123.75" cy="213.75" r="2.5" fill="#C694FE"/>
+  </g>
+
+</svg>
+</body>
+</html>

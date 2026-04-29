@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Licensing Across Jurisdictions</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, linear
+    Three overlapping circles (Venn diagram) represent multi-jurisdiction licensing.
+    Geometry from Figma node 8195:205727, scaled to 360×360 viewBox.
+
+    0-12%    circles draw in (staggered)
+    12-88%   hold: glow + pulse ring breathing
+    88-99%   fade out (reverse order)
+    99-100%  invisible reset
+  */
+
+  /* ── Top circle: enters first, exits last ── */
+  @keyframes circDrawTop{
+    0%      {opacity:0; stroke-dashoffset:700; transform:translate(0,-45px);}
+    12%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    88%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    99%     {opacity:0; stroke-dashoffset:700; transform:translate(0,-45px);}
+    100%    {opacity:0; stroke-dashoffset:700; transform:translate(0,-45px);}
+  }
+
+  /* ── Bottom-left: enters second, exits second-to-last ── */
+  @keyframes circDrawBL{
+    0%      {opacity:0; stroke-dashoffset:700; transform:translate(-38px,28px);}
+    12%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    88%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    99%     {opacity:0; stroke-dashoffset:700; transform:translate(-38px,28px);}
+    100%    {opacity:0; stroke-dashoffset:700; transform:translate(-38px,28px);}
+  }
+
+  /* ── Bottom-right: enters last, exits first ── */
+  @keyframes circDrawBR{
+    0%      {opacity:0; stroke-dashoffset:700; transform:translate(38px,28px);}
+    12%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    88%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    99%     {opacity:0; stroke-dashoffset:700; transform:translate(38px,28px);}
+    100%    {opacity:0; stroke-dashoffset:700; transform:translate(38px,28px);}
+  }
+
+  /* ── Center pulse dot ── */
+  @keyframes dotReveal{
+    0%      {opacity:0; transform:scale(0);}
+    12%     {opacity:1; transform:scale(1);}
+    88%     {opacity:1; transform:scale(1);}
+    99%     {opacity:0; transform:scale(0);}
+    100%    {opacity:0; transform:scale(0);}
+  }
+
+  /* ── Pulse ring breathing (hold phase) ── */
+  @keyframes pulseRing{
+    0%      {opacity:0; transform:scale(1);}
+    12%     {opacity:.6; transform:scale(1);}
+    88%     {opacity:.6; transform:scale(1);}
+    99%     {opacity:0; transform:scale(1);}
+    100%    {opacity:0; transform:scale(1);}
+  }
+
+  @keyframes breathe{
+    0%  {transform:scale(1);   opacity:.6;}
+    100%{transform:scale(3.4); opacity:0;}
+  }
+
+  /* ── Glow ── */
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.96;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* ── Assignments ── */
+
+  .circ-top{
+    stroke-dasharray:700;
+    animation: circDrawTop 7s linear 0s infinite, glow 3.5s ease-in-out 1.2s infinite;
+  }
+
+  .circ-bl{
+    stroke-dasharray:700;
+    animation: circDrawBL 7s linear 0s infinite, glow 3.5s ease-in-out 1.5s infinite;
+  }
+
+  .circ-br{
+    stroke-dasharray:700;
+    animation: circDrawBR 7s linear 0s infinite, glow 3.5s ease-in-out 1.8s infinite;
+  }
+
+  /* Ghosts follow their respective circles (no stroke-dasharray,
+     so dashoffset keyframe values are inert — only opacity + translate apply). */
+  .circ-top-ghost{ animation: circDrawTop 7s linear 0s infinite; }
+  .circ-bl-ghost { animation: circDrawBL  7s linear 0s infinite; }
+  .circ-br-ghost { animation: circDrawBR  7s linear 0s infinite; }
+
+  .center-dot{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation: dotReveal 7s linear 0s infinite;
+  }
+
+  .pulse-ring{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation: pulseRing 7s linear 0s infinite, breathe 2.2s ease-out 1.4s infinite;
+  }
+
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!--
+    Three circles forming a Venn diagram — each represents a jurisdiction.
+    Original Figma: 3 equal circles r≈105.3 in triangular layout.
+    Scaled to 360 viewBox: r=111, centers forming equilateral triangle.
+  -->
+
+  <!-- ghost (follows top circle) -->
+  <circle class="circ-top-ghost"
+          cx="180" cy="121" r="111"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Top circle (primary license / main jurisdiction) -->
+  <circle class="circ-top"
+          cx="180" cy="121" r="111"
+          stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost (follows bottom-left circle) -->
+  <circle class="circ-bl-ghost"
+          cx="121" cy="239" r="111"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Bottom-left circle (second jurisdiction) -->
+  <circle class="circ-bl"
+          cx="121" cy="239" r="111"
+          stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost (follows bottom-right circle) -->
+  <circle class="circ-br-ghost"
+          cx="239" cy="239" r="111"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Bottom-right circle (third jurisdiction) -->
+  <circle class="circ-br"
+          cx="239" cy="239" r="111"
+          stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- Center intersection — licensing lifecycle pulse -->
+  <circle class="center-dot"
+          cx="180" cy="200" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- Expanding pulse ring from center -->
+  <circle class="pulse-ring"
+          cx="180" cy="200" r="12"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+</svg>
+</body>
+</html>

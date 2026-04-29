@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Launch Support for New MGAs</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LAUNCH SUPPORT STORY (7s loop):
+    1. Scan brackets appear at 4 corners — we inspect the new MGA setup
+    2. Scan ring + center dot assemble — validation complete
+    3. Container frame outlines — your infrastructure is ready
+    4. Arrow shoots upward from the container — launch to market
+    5. Hold: scan ring pulses, center dot blinks
+    6. Fade → loop
+  */
+
+  @keyframes reveal{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+
+  /* bracket L-shape draw, path length ≈ 56 */
+  @keyframes bracketDraw{
+    0%   {opacity:0; stroke-dashoffset:60;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:60;}
+  }
+
+  /* scan ring C≈138 */
+  @keyframes circleDraw{
+    0%   {opacity:0; stroke-dashoffset:140;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:140;}
+  }
+
+  /* frame outline length ≈ 470 */
+  @keyframes frameDraw{
+    0%   {opacity:0; stroke-dashoffset:475;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:475;}
+  }
+
+  /* arrow shaft length ≈ 169, drawn upward */
+  @keyframes shaftDraw{
+    0%   {opacity:0; stroke-dashoffset:170;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:170;}
+  }
+
+  /* arrow wing length 22 (60° opening) */
+  @keyframes wingDraw{
+    0%   {opacity:0; stroke-dashoffset:25;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:25;}
+  }
+
+  @keyframes dotBlink{
+    0%,100%{opacity:1;   transform:scale(1);}
+    50%    {opacity:.35; transform:scale(.35);}
+  }
+
+  @keyframes ripple{
+    0%   {transform:scale(1);   opacity:.6;}
+    100% {transform:scale(3.4); opacity:0;}
+  }
+
+  /* ── assignments ── */
+
+  /* scan brackets (staggered) */
+  .br-tl{ stroke-dasharray:60; animation: bracketDraw 7s linear 0.15s infinite backwards;}
+  .br-tr{ stroke-dasharray:60; animation: bracketDraw 7s linear 0.24s infinite backwards;}
+  .br-bl{ stroke-dasharray:60; animation: bracketDraw 7s linear 0.33s infinite backwards;}
+  .br-br{ stroke-dasharray:60; animation: bracketDraw 7s linear 0.42s infinite backwards;}
+
+  /* scan ring + center dot */
+  .scan-circle{ stroke-dasharray:140; animation: circleDraw 7s linear 0.60s infinite backwards;}
+  .scan-dot-wrap{ animation: reveal 7s linear 0.90s infinite backwards;}
+  .scan-blink { transform-box:fill-box; transform-origin:center;
+                animation: dotBlink 2.2s ease-in-out 2.6s infinite;}
+
+  /* scan pulse ripple */
+  .scan-ripple   { transform-box:fill-box; transform-origin:center;
+                   animation: ripple 2.2s ease-out 2.7s infinite backwards;}
+
+  /* container frame */
+  .frame{ stroke-dasharray:475; animation: frameDraw 7s linear 1.20s infinite backwards;}
+
+  /* arrow */
+  .shaft { stroke-dasharray:170; animation: shaftDraw 7s linear 1.85s infinite backwards;}
+  .wing-l{ stroke-dasharray:25;  animation: wingDraw 7s linear 2.25s infinite backwards;}
+  .wing-r{ stroke-dasharray:25;  animation: wingDraw 7s linear 2.33s infinite backwards;}
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 400 400), adapted from Figma cics--deployment-assistant:
+
+  Scan brackets (top-left):
+    Bounding square (35,58)→(185,215), each L extends 28px
+    TL: M 35 86 V 58 H 63
+    TR: M 157 58 H 185 V 86
+    BL: M 35 187 V 215 H 63
+    BR: M 157 215 H 185 V 187
+    Center ring:  (110,136), r=22  (C≈138)
+    Center dot:   (110,136), r=4
+
+  Arrow (top-right):
+    Tip:    (325, 31)
+    Wing-L: (325,31) → (278, 70)
+    Wing-R: (325,31) → (372, 70)
+    Shaft:  (325, 200) → (325, 31)  (drawn upward)
+
+  Container (bottom, open-top frame):
+    M 40 287 V 352 Q 40 367 55 367 H 308 Q 323 367 323 352 V 250
+-->
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none">
+
+  <!-- ── Scan brackets (4 corners) ── -->
+  <path class="br-tl" d="M 35 86 V 58 H 63"   stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path class="br-tr" d="M 157 58 H 185 V 86" stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path class="br-bl" d="M 35 187 V 215 H 63" stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path class="br-br" d="M 157 215 H 185 V 187" stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- ── Scan ring ripple (pulse outward) ── -->
+  <circle class="scan-ripple" cx="110" cy="136" r="22" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ── Scan ring (validation circle) ── -->
+  <circle class="scan-circle" cx="110" cy="136" r="22"
+          stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ── Scan center dot ── -->
+  <g class="scan-dot-wrap">
+    <circle class="scan-blink" cx="110" cy="136" r="4" fill="#AF63FF"/>
+  </g>
+
+  <!-- ── Container frame (open-top) ── -->
+  <path class="frame"
+        d="M 40 287 V 352 Q 40 367 55 367 H 308 Q 323 367 323 352 V 250"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- ── Arrow shaft (draws upward) ── -->
+  <line class="shaft" x1="325" y1="200" x2="325" y2="31"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ── Arrow wings (60° opening, length 22) ── -->
+  <line class="wing-l" x1="325" y1="31" x2="314" y2="50.05"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+  <line class="wing-r" x1="325" y1="31" x2="336" y2="50.05"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+</svg>
+</body>
+</html>

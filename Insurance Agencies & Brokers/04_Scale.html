@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Scalable Icon Animated</title>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:visible;
+  }
+
+  /*
+    EXPANSION STORY (7s loop):
+    1. Small rect draws in     — the origin
+    2. Arrow shoots upper-right — the direction of growth
+    3. Large rect draws in     — the expanded state
+    4. Pulse rings radiate out — infinite scalability
+    5. Fade → loop
+  */
+
+  @keyframes reveal{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+
+  /* small rect perimeter=466, path starts mid-left so all corners are interior */
+  @keyframes smallDraw{
+    0%   {opacity:0; stroke-dashoffset:476;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:476;}
+  }
+
+  /* large rect perimeter=1132, path starts mid-left so all corners are interior */
+  @keyframes bigDraw{
+    0%   {opacity:0; stroke-dashoffset:1142;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:1142;}
+  }
+
+  /* pulse ring: stays within the artboard — fades fully before reaching its edges */
+  @keyframes pulseRing{
+    0%   {transform:scale(1);    opacity:.6;}
+    50%  {transform:scale(1.12); opacity:0;}
+    100% {transform:scale(1.18); opacity:0;}
+  }
+
+  /* ── assignments ── */
+
+  .small-rect{
+    stroke-dasharray:476;
+    animation: smallDraw 7s linear 0.15s infinite;
+  }
+  .big-rect{
+    stroke-dasharray:1142;
+    animation: bigDraw 7s linear 0.88s infinite;
+  }
+
+  .pulse-ring-1{
+    transform-box:fill-box; transform-origin:center;
+    animation: reveal 7s linear 1.6s infinite, pulseRing 2.2s ease-out 2.4s infinite;
+  }
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 400 400):
+  Large rect : x=95  y=18  w=280 h=286  TL(95,18) TR(375,18) BR(375,304) BL(95,304)
+  Small rect : x=15  y=263 w=115 h=118  TL(15,263) TR(130,263) BL(15,381) BR(130,381)
+-->
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none" overflow="visible">
+
+  <!-- pulse ring anchored to large rect -->
+  <rect class="pulse-ring-1" x="95" y="18" width="280" height="286"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <rect x="15" y="263" width="115" height="118"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- small rect: path starts at mid-left (15,322) so all 4 corners are interior -->
+  <path class="small-rect"
+        d="M15,322 L15,263 L130,263 L130,381 L15,381 Z"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <rect x="95" y="18" width="280" height="286"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- large rect: path starts at mid-left (95,161) so all 4 corners are interior -->
+  <path class="big-rect"
+        d="M95,161 L95,18 L375,18 L375,304 L95,304 Z"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+</svg>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – MGA &amp; Program Due Diligence Support</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  svg { overflow: visible; }
+
+  /* ── Vertical rail lines (length = 337.5) ── */
+  .vline {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 342;
+    stroke-dashoffset: 342;
+  }
+
+  .vline-1 { animation: lineDraw 7s linear infinite; }
+  .vline-2 { animation: lineDraw 7s linear infinite 0.07s; }
+  .vline-3 { animation: lineDraw 7s linear infinite 0.14s; }
+  .vline-4 { animation: lineDraw 7s linear infinite 0.21s; }
+
+  @keyframes lineDraw {
+    0%       { stroke-dashoffset: 342; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 342; opacity: 0; }
+  }
+
+  /* ── Belts: held at slot-aligned start, scroll one slot, held at slot-aligned end ── */
+  .belt-down { animation: beltDown 7s linear infinite; }
+  .belt-up   { animation: beltUp   7s linear infinite; }
+
+  @keyframes beltDown {
+    0%, 30%   { transform: translateY(-112.5px); }
+    70%, 100% { transform: translateY(0px); }
+  }
+
+  @keyframes beltUp {
+    0%, 30%   { transform: translateY(112.5px); }
+    70%, 100% { transform: translateY(0px); }
+  }
+
+  /* ── Shapes: invisible by default; per-shape reveal AND exit stagger ── */
+  .shape {
+    fill: none;
+    stroke-width: 1.8;
+    opacity: 0;
+    animation-duration: 7s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  /* Class naming: s-rN-eM
+     N = reveal-slot index (top-to-bottom 0..3); 3 = hidden during reveal
+     M = exit-slot index   (top-to-bottom 0..3); 3 = hidden during exit
+     Reveal stagger: 17%–25% (4 × 2%)
+     Exit   stagger: 73%–81% (4 × 2%)                                */
+  .s-r0-e1 { animation-name: shape-r0-e1; }
+  .s-r0-e3 { animation-name: shape-r0-e3; }
+  .s-r1-e0 { animation-name: shape-r1-e0; }
+  .s-r1-e2 { animation-name: shape-r1-e2; }
+  .s-r2-e1 { animation-name: shape-r2-e1; }
+  .s-r2-e3 { animation-name: shape-r2-e3; }
+  .s-r3-e0 { animation-name: shape-r3-e0; }
+  .s-r3-e2 { animation-name: shape-r3-e2; }
+
+  @keyframes shape-r0-e1 {
+    0%, 17%   { opacity: 0; }
+    19%       { opacity: 1; }
+    75%       { opacity: 1; }
+    77%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r0-e3 {
+    0%, 17%   { opacity: 0; }
+    19%       { opacity: 1; }
+    79%       { opacity: 1; }
+    81%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r1-e0 {
+    0%, 19%   { opacity: 0; }
+    21%       { opacity: 1; }
+    73%       { opacity: 1; }
+    75%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r1-e2 {
+    0%, 19%   { opacity: 0; }
+    21%       { opacity: 1; }
+    77%       { opacity: 1; }
+    79%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r2-e1 {
+    0%, 21%   { opacity: 0; }
+    23%       { opacity: 1; }
+    75%       { opacity: 1; }
+    77%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r2-e3 {
+    0%, 21%   { opacity: 0; }
+    23%       { opacity: 1; }
+    79%       { opacity: 1; }
+    81%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r3-e0 {
+    0%, 23%   { opacity: 0; }
+    25%       { opacity: 1; }
+    73%       { opacity: 1; }
+    75%, 100% { opacity: 0; }
+  }
+  @keyframes shape-r3-e2 {
+    0%, 23%   { opacity: 0; }
+    25%       { opacity: 1; }
+    77%       { opacity: 1; }
+    79%, 100% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"
+     width="360" height="360" fill="none">
+
+  <defs>
+    <clipPath id="beltClip">
+      <rect x="0" y="11.25" width="360" height="337.5" />
+    </clipPath>
+  </defs>
+
+  <!-- Four vertical rail lines -->
+  <line x1="11.25"  y1="11.25" x2="11.25"  y2="348.75" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="vline vline-1" x1="11.25"  y1="11.25" x2="11.25"  y2="348.75" />
+  <line x1="123.75" y1="11.25" x2="123.75" y2="348.75" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="vline vline-2" x1="123.75" y1="11.25" x2="123.75" y2="348.75" />
+  <line x1="236.25" y1="11.25" x2="236.25" y2="348.75" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="vline vline-3" x1="236.25" y1="11.25" x2="236.25" y2="348.75" />
+  <line x1="348.75" y1="11.25" x2="348.75" y2="348.75" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="vline vline-4" x1="348.75" y1="11.25" x2="348.75" y2="348.75" />
+
+  <!--
+    Slots (cy at end position):  67.5  /  180  /  292.5
+    Shape size: 50px (radius 25)
+    Each column: 4 shapes — one above (hidden at end) for belt-up, or
+                            one below (hidden at end) for belt-down.
+  -->
+
+  <!-- Column 1 (cx=67.5) — belt-down -->
+  <g clip-path="url(#beltClip)">
+    <g class="belt-down">
+
+      <!-- Hexagon — y=67.5  (newcomer; r3 hidden, e0 first to exit) -->
+      <polygon class="shape s-r3-e0"
+               points="67.5,42.5 89.15,55 89.15,80 67.5,92.5 45.85,80 45.85,55"
+               stroke="#C694FE" stroke-linejoin="round" />
+
+      <!-- Triangle — y=180  (r0 first to reveal, e1) -->
+      <polygon class="shape s-r0-e1"
+               points="67.5,160 92.5,200 42.5,200"
+               stroke="#8740FF" stroke-linejoin="round" />
+
+      <!-- Circle — y=292.5  (r1, e2) -->
+      <circle class="shape s-r1-e2" cx="67.5" cy="292.5" r="25"
+              stroke="#8740FF" />
+
+      <!-- Square — y=405  (r2, e3 hidden — exits below by scroll) -->
+      <rect class="shape s-r2-e3"
+            x="42.5" y="380" width="50" height="50"
+            stroke="#AF63FF" />
+
+    </g>
+  </g>
+
+  <!-- Column 2 (cx=180) — belt-up -->
+  <g clip-path="url(#beltClip)">
+    <g class="belt-up">
+
+      <!-- Square — y=-45  (r0 first to reveal, e3 hidden — exits above by scroll) -->
+      <rect class="shape s-r0-e3"
+            x="155" y="-70" width="50" height="50"
+            stroke="#8740FF" />
+
+      <!-- Triangle — y=67.5  (r1, e0 first to exit) -->
+      <polygon class="shape s-r1-e0"
+               points="180,47.5 205,87.5 155,87.5"
+               stroke="#C694FE" stroke-linejoin="round" />
+
+      <!-- Hexagon — y=180  (r2, e1) -->
+      <polygon class="shape s-r2-e1"
+               points="180,155 201.65,167.5 201.65,192.5 180,205 158.35,192.5 158.35,167.5"
+               stroke="#8740FF" stroke-linejoin="round" />
+
+      <!-- Circle — y=292.5  (newcomer; r3 hidden, e2) -->
+      <circle class="shape s-r3-e2" cx="180" cy="292.5" r="25"
+              stroke="#AF63FF" />
+
+    </g>
+  </g>
+
+  <!-- Column 3 (cx=292.5) — belt-down -->
+  <g clip-path="url(#beltClip)">
+    <g class="belt-down">
+
+      <!-- Triangle — y=67.5  (newcomer; r3 hidden, e0 first to exit) -->
+      <polygon class="shape s-r3-e0"
+               points="292.5,47.5 317.5,87.5 267.5,87.5"
+               stroke="#8740FF" stroke-linejoin="round" />
+
+      <!-- Square — y=180  (r0, e1) -->
+      <rect class="shape s-r0-e1"
+            x="267.5" y="155" width="50" height="50"
+            stroke="#C694FE" />
+
+      <!-- Hexagon — y=292.5  (r1, e2) -->
+      <polygon class="shape s-r1-e2"
+               points="292.5,267.5 314.15,280 314.15,305 292.5,317.5 270.85,305 270.85,280"
+               stroke="#AF63FF" stroke-linejoin="round" />
+
+      <!-- Circle — y=405  (r2, e3 hidden — exits below by scroll) -->
+      <circle class="shape s-r2-e3" cx="292.5" cy="405" r="25"
+              stroke="#8740FF" />
+
+    </g>
+  </g>
+
+</svg>
+
+</body>
+</html>

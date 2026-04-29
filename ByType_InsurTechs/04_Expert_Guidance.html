@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Expert Guidance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, immediate restart
+      0–12%   staggered entry (cup → handles → stem → connector → base)
+      12–88%  hold (scan sweeps, then checkmark)
+      88–99%  fade out
+      99–100% reset
+  */
+
+  /* ── keyframes ── */
+
+  /* Cup body: perimeter ≈ 724 */
+  @keyframes cupDraw{
+    0%   {opacity:0; stroke-dashoffset:730;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:730;}
+  }
+
+  /* Handle: perimeter ≈ 173 */
+  @keyframes handleDraw{
+    0%   {opacity:0; stroke-dashoffset:178;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:178;}
+  }
+
+  /* Stem: length ≈ 79 */
+  @keyframes stemDraw{
+    0%   {opacity:0; stroke-dashoffset:84;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:84;}
+  }
+
+  /* Connector plate: length ≈ 113 */
+  @keyframes connDraw{
+    0%   {opacity:0; stroke-dashoffset:118;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:118;}
+  }
+
+  /* Base bar: length ≈ 158 */
+  @keyframes baseDraw{
+    0%   {opacity:0; stroke-dashoffset:163;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:163;}
+  }
+
+  /* Trophy glow during hold */
+  @keyframes trophyGlow{
+    0%  {stroke-opacity:1;}  20%{stroke-opacity:.78;}
+    47% {stroke-opacity:.97;} 61%{stroke-opacity:.76;}
+    80% {stroke-opacity:.92;} 100%{stroke-opacity:1;}
+  }
+
+  /* Scan line reveal: appears, sweeps 3 passes, then fades before checkmark */
+  @keyframes scanReveal{
+    0%,16%  {opacity:0;}
+    18%     {opacity:.8;}
+    48%     {opacity:.8;}
+    51%     {opacity:0;}
+    100%    {opacity:0;}
+  }
+
+  /* Scan sweep: down → up → down (3 passes inside cup) */
+  @keyframes scanSweep{
+    0%,16%  {transform:translateY(-85px);}
+    27%     {transform:translateY(80px);}
+    38%     {transform:translateY(-85px);}
+    48%     {transform:translateY(80px);}
+    100%    {transform:translateY(80px);}
+  }
+
+  /* Focus circle pulse during scan */
+  @keyframes focusPulse{
+    0%,100%{transform:scale(1);    opacity:.8;}
+    50%    {transform:scale(1.25); opacity:.5;}
+  }
+
+  /* Ripple ring expanding from focus circle */
+  @keyframes ripple{
+    0%  {transform:scale(1);   opacity:.6;}
+    100%{transform:scale(3.4); opacity:0;}
+  }
+
+  /* Checkmark draw-in: appears AFTER 3 scan passes complete */
+  @keyframes checkDraw{
+    0%,50%  {opacity:0; stroke-dashoffset:125;}
+    52%     {opacity:0; stroke-dashoffset:125;}
+    62%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:0;}
+    100%    {opacity:0; stroke-dashoffset:125;}
+  }
+
+  /* ── assignments ── */
+
+  .cup-body{stroke-dasharray:730; animation: cupDraw 7s linear 0s infinite, trophyGlow 6s ease-in-out 2s infinite;}
+  .handle-l{stroke-dasharray:178; animation: handleDraw 7s linear 0.13s infinite;}
+  .handle-r{stroke-dasharray:178; animation: handleDraw 7s linear 0.19s infinite;}
+  .stem{stroke-dasharray:84; animation: stemDraw 7s linear 0.32s infinite;}
+  .conn{stroke-dasharray:118; animation: connDraw 7s linear 0.41s infinite;}
+  .base{stroke-dasharray:163; animation: baseDraw 7s linear 0.51s infinite;}
+  /* Scan group: reveal + sweep */
+  .g-scan-reveal{animation: scanReveal 7s linear 0s infinite;}
+  .g-scan-move{animation: scanSweep 7s linear 0s infinite;}
+
+  /* Focus circle on scan line */
+  .focus-circle{
+    transform-box:fill-box; transform-origin:center;
+    animation: focusPulse 1.3s ease-in-out 1.5s infinite;
+  }
+
+  /* Ripple ring expanding from focus */
+  .ripple{
+    transform-box:fill-box; transform-origin:center;
+    animation: ripple 2.2s ease-out 1.7s infinite;
+  }
+
+  /* Checkmark (draws AFTER scan completes) */
+  .checkmark{stroke-dasharray:125; animation: checkDraw 7s linear 0s infinite;}
+
+</style>
+</head>
+<body>
+<!--
+  Geometry from Figma (viewBox 0 0 301 335):
+  Original trophy vector coordinates preserved exactly.
+
+  Cup body: M150.3,8.1 → L64.35,8.1 → down to 139.05 → curve to 150.3,225 → curve to 236.25,139.05 → up → close
+  Left handle: open path from (56.25,41.85) outward to (8.1,41.85) → down → curve → back
+  Right handle: mirror
+  Stem: center line (150.3, 225) → (150.3, 307.8)
+  Connector: (94.05, 307.8) → (206.55, 307.8)
+  Base: (71.55, 330.3) → (229.05, 330.3)
+-->
+<svg width="301" height="335" viewBox="0 0 301 335" fill="none">
+
+  <!-- ghost -->
+  <path d="M150.3,8.1 L64.35,8.1 L64.35,139.05 C64.35,186.446 102.904,225 150.3,225 C197.696,225 236.25,186.446 236.25,139.05 L236.25,8.1 Z"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- trophy cup body (start mid-top for closed corners) -->
+  <path class="cup-body"
+        d="M150.3,8.1 L64.35,8.1 L64.35,139.05 C64.35,186.446 102.904,225 150.3,225 C197.696,225 236.25,186.446 236.25,139.05 L236.25,8.1 Z"
+        stroke="#8740FF" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <path d="M56.25,41.85 L8.1,41.85 L8.1,94.05 C8.1,116.629 26.471,135 49.05,135 L56.25,135"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- left handle (open path, outer edge) -->
+  <path class="handle-l"
+        d="M56.25,41.85 L8.1,41.85 L8.1,94.05 C8.1,116.629 26.471,135 49.05,135 L56.25,135"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- ghost -->
+  <path d="M244.35,41.85 L292.5,41.85 L292.5,94.05 C292.5,116.629 274.129,135 251.55,135 L244.35,135"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- right handle (open path, outer edge) -->
+  <path class="handle-r"
+        d="M244.35,41.85 L292.5,41.85 L292.5,94.05 C292.5,116.629 274.129,135 251.55,135 L244.35,135"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- ghost -->
+  <line x1="150.3" y1="225" x2="150.3" y2="307.8"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- stem (center vertical) -->
+  <line class="stem" x1="150.3" y1="225" x2="150.3" y2="307.8"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="94.05" y1="307.8" x2="206.55" y2="307.8"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- connector plate -->
+  <line class="conn" x1="94.05" y1="307.8" x2="206.55" y2="307.8"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="71.55" y1="330.3" x2="229.05" y2="330.3"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- base bar -->
+  <line class="base" x1="71.55" y1="330.3" x2="229.05" y2="330.3"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- clip path for scan elements (cup interior) -->
+  <defs>
+    <clipPath id="cup-clip">
+      <path d="M64.35,8.1 L236.25,8.1 L236.25,139.05 C236.25,186.446 197.696,225 150.3,225 C102.904,225 64.35,186.446 64.35,139.05 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- scan group: clipped to cup interior -->
+  <g clip-path="url(#cup-clip)">
+    <g class="g-scan-reveal">
+      <g class="g-scan-move">
+        <!-- scan line -->
+        <line x1="64" y1="115" x2="237" y2="115"
+              stroke="#AF63FF" stroke-width="1.8" stroke-opacity=".6"/>
+        <!-- ripple ring -->
+        <circle class="ripple"
+                cx="150.3" cy="115" r="18"
+                stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+        <!-- focus circle -->
+        <circle class="focus-circle"
+                cx="150.3" cy="115" r="18"
+                stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- checkmark inside cup (compliance approved) -->
+  <path class="checkmark"
+        d="M108,115 L138,155 L195,80"
+        stroke="#C694FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+</svg>
+</body>
+</html>

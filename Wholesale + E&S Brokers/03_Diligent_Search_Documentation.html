@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Diligent Search Documentation</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, linear
+    Magnifying glass with checkmark — represents diligent search verification.
+    Geometry from Figma node 8195:205728, viewBox 360×360.
+
+    0-12%    entry: lens → handle → checkmark
+    12-88%   hold: glow + subtle lens scale breathing
+    88-99%   exit: reverse fade
+    99-100%  invisible reset
+  */
+
+  /* ── Lens circle draw-in / reverse-out ── */
+  @keyframes lensDraw{
+    0%      {opacity:0; stroke-dashoffset:830;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:830;}
+    100%    {opacity:0; stroke-dashoffset:830;}
+  }
+
+  /* ── Handle draw-in / reverse-out ── */
+  @keyframes handleDraw{
+    0%      {opacity:0; stroke-dashoffset:120;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:120;}
+    100%    {opacity:0; stroke-dashoffset:120;}
+  }
+
+  /* ── Checkmark draw-in / reverse-out ── */
+  @keyframes checkDraw{
+    0%      {opacity:0; stroke-dashoffset:200;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:200;}
+    100%    {opacity:0; stroke-dashoffset:200;}
+  }
+
+  /* ── Lens ripple ring (expanding pulse) ── */
+  @keyframes lensRipple{
+    0%      {opacity:0; transform:scale(1);}
+    12%     {opacity:.6; transform:scale(1);}
+    88%     {opacity:.6; transform:scale(1);}
+    99%     {opacity:0; transform:scale(1);}
+    100%    {opacity:0; transform:scale(1);}
+  }
+  @keyframes lensExpand{
+    0%  {transform:scale(1);   opacity:.5;}
+    50% {transform:scale(1.25);opacity:0;}
+    100%{transform:scale(1.4); opacity:0;}
+  }
+
+  /* ── Glow ── */
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.96;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* ── Assignments ── */
+
+  .lens{
+    stroke-dasharray:830;
+    animation: lensDraw 7s linear 0s infinite, glow 3.5s ease-in-out 1.2s infinite;
+  }
+
+  .lens-ripple{
+    transform-origin:146px 180px;
+    animation: lensRipple 7s linear 0s infinite, lensExpand 2.2s ease-out 1.5s infinite;
+  }
+
+  .handle{
+    stroke-dasharray:120;
+    animation: handleDraw 7s linear 0s infinite;
+  }
+
+  .check{
+    stroke-dasharray:200;
+    animation: checkDraw 7s linear 0s infinite;
+  }
+
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!--
+    Magnifying glass with checkmark.
+    From Figma: lens circle center≈(146,180), r≈131.
+    Handle extends from lower-right of lens toward bottom-right.
+    Checkmark inside the lens.
+  -->
+
+  <!-- ghost -->
+  <circle cx="146" cy="180" r="131"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Lens ripple (expanding pulse ring) -->
+  <circle class="lens-ripple"
+          cx="146" cy="180" r="131"
+          stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+  <!-- Lens circle (magnifying glass body — fixed size) -->
+  <circle class="lens"
+          cx="146" cy="180" r="131"
+          stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <line x1="240" y1="274" x2="340" y2="340"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+
+  <!-- Handle (diagonal line from lens edge to bottom-right) -->
+  <line class="handle"
+        x1="240" y1="274" x2="340" y2="340"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M92,194 L130,232 L210,148"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Checkmark (verification mark inside lens) -->
+  <path class="check"
+        d="M92,194 L130,232 L210,148"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+
+</svg>
+</body>
+</html>

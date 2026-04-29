@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Service Pictogram</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /* The two semi-circles (with their arrowheads) rotate as one unit
+     around the central axis. The arrows themselves are not scaled
+     or animated — only the rotation moves them around the circle. */
+  @keyframes spin{
+    from { transform: rotate(0deg);   }
+    to   { transform: rotate(360deg); }
+  }
+
+  .pictogram{ width:76px; height:76px; overflow:visible; }
+
+  .ring{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin 8s linear infinite;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<!--
+  Color (#F5F5F5) and 76×76 dimensions preserved.
+  Static: horizontal + vertical cross-hair lines + two people figures.
+  Animated: two separated semi-circles, each ending in an arrowhead,
+  rotating as a single unit around the center.
+-->
+<svg class="pictogram" width="76" height="76" viewBox="0 0 76 76" fill="none">
+
+  <defs>
+    <marker id="arrowhead" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L5,3 L0,6" fill="none" stroke="#F5F5F5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- Static: cross-hair + people -->
+  <g class="static" stroke="#F5F5F5" stroke-width="1.71" fill="none">
+    <!-- Horizontal divider (full width) -->
+    <line x1="3.27" y1="38" x2="72.73" y2="38"/>
+    <!-- Vertical divider (top half) -->
+    <line x1="38" y1="3.27" x2="38" y2="30.87"/>
+    <!-- Vertical divider (bottom half) -->
+    <line x1="38" y1="45.13" x2="38" y2="72.73"/>
+
+    <!-- Person 1 (top-left quadrant) -->
+    <circle cx="22.56" cy="19.66" r="4.27"/>
+    <path d="M12.21,33.85 C12.21,28 16.4,24.36 22.56,24.36 C28.72,24.36 32.92,28 32.92,33.85" stroke-linecap="round"/>
+
+    <!-- Person 2 (bottom-right quadrant) -->
+    <circle cx="53.44" cy="50.54" r="4.27"/>
+    <path d="M43.08,64.73 C43.08,58.88 47.28,55.24 53.44,55.24 C59.6,55.24 63.79,58.88 63.79,64.73" stroke-linecap="round"/>
+  </g>
+
+  <!-- Animated: two separated semi-circles with arrowheads -->
+  <g class="ring" stroke="#F5F5F5" stroke-width="1.71" fill="none">
+    <!-- Top-left semi-circle: SW → top-left → NE, arrowhead at NE end -->
+    <path d="M12.19,63.81 A36.5,36.5 0 0 1 63.81,12.19" marker-end="url(#arrowhead)"/>
+
+    <!-- Bottom-right semi-circle: NE → bottom-right → SW, arrowhead at SW end -->
+    <path d="M63.81,12.19 A36.5,36.5 0 0 1 12.19,63.81" marker-end="url(#arrowhead)"/>
+  </g>
+
+</svg>
+
+</body>
+</html>

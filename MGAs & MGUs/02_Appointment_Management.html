@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Appointment Management at Scale</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle (immediate restart)
+    0–12%    fade-in + staggered entry
+    12–88%   hold (check-dot travels blocks clockwise)
+    88–99%   fade out
+    99–100%  imperceptible reset
+  */
+
+  /* ── keyframes ── */
+
+  /* Calendar body draw-in: perimeter ≈ 1160 */
+  @keyframes calDraw{
+    0%   {opacity:0; stroke-dashoffset:1165;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:1165;}
+  }
+
+  /* Clip draw-in: perimeter ≈ 188 */
+  @keyframes clipDraw{
+    0%   {opacity:0; stroke-dashoffset:192;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:192;}
+  }
+
+  /* Header line draw-in: length=300 */
+  @keyframes headerDraw{
+    0%   {opacity:0; stroke-dashoffset:305;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:305;}
+  }
+
+  /* Top bar draw-in: length=76 */
+  @keyframes barDraw{
+    0%   {opacity:0; stroke-dashoffset:80;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:80;}
+  }
+
+  /* Event block draw-in: perimeter ≈ 234 */
+  @keyframes blockDraw{
+    0%   {opacity:0; stroke-dashoffset:238;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:238;}
+  }
+
+  /* Node glow during hold */
+  @keyframes nodeGlow{
+    0%  {stroke-opacity:1;}  20%{stroke-opacity:.78;}
+    47% {stroke-opacity:.97;} 61%{stroke-opacity:.76;}
+    80% {stroke-opacity:.92;} 100%{stroke-opacity:1;}
+  }
+
+  /* Sequential horizontal fill: each block fills L→R one at a time */
+  /* TL: fills 20%→28% */
+  @keyframes fillTL{
+    0%,19%  {clip-path:inset(0 100% 0 0); opacity:0;}
+    20%     {clip-path:inset(0 100% 0 0); opacity:1;}
+    28%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    88%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    99%     {clip-path:inset(0 0% 0 0);   opacity:0;}
+    100%    {clip-path:inset(0 100% 0 0); opacity:0;}
+  }
+  /* TR: fills 30%→38% */
+  @keyframes fillTR{
+    0%,29%  {clip-path:inset(0 100% 0 0); opacity:0;}
+    30%     {clip-path:inset(0 100% 0 0); opacity:1;}
+    38%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    88%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    99%     {clip-path:inset(0 0% 0 0);   opacity:0;}
+    100%    {clip-path:inset(0 100% 0 0); opacity:0;}
+  }
+  /* BL: fills 40%→48% */
+  @keyframes fillBL{
+    0%,39%  {clip-path:inset(0 100% 0 0); opacity:0;}
+    40%     {clip-path:inset(0 100% 0 0); opacity:1;}
+    48%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    88%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    99%     {clip-path:inset(0 0% 0 0);   opacity:0;}
+    100%    {clip-path:inset(0 100% 0 0); opacity:0;}
+  }
+  /* BR: fills 50%→58% */
+  @keyframes fillBR{
+    0%,49%  {clip-path:inset(0 100% 0 0); opacity:0;}
+    50%     {clip-path:inset(0 100% 0 0); opacity:1;}
+    58%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    88%     {clip-path:inset(0 0% 0 0);   opacity:1;}
+    99%     {clip-path:inset(0 0% 0 0);   opacity:0;}
+    100%    {clip-path:inset(0 100% 0 0); opacity:0;}
+  }
+
+  /* ── assignments ── */
+
+  /* Calendar body */
+  .cal-body{stroke-dasharray:1165; animation: calDraw 7s linear 0s infinite, nodeGlow 6s ease-in-out 2s infinite;}
+
+  /* Top bar between clips */
+  .top-bar{stroke-dasharray:80; animation: barDraw 7s linear 0.08s infinite;}
+
+  /* Clips */
+  .clip-l{stroke-dasharray:192; animation: clipDraw 7s linear 0.15s infinite;}
+  .clip-r{stroke-dasharray:192; animation: clipDraw 7s linear 0.25s infinite;}
+
+  /* Header divider */
+  .header-line{stroke-dasharray:305; animation: headerDraw 7s linear 0.2s infinite;}
+
+  /* Event blocks (staggered draw-in, stroke only) */
+  .block-tl{stroke-dasharray:238; animation: blockDraw 7s linear 0.5s infinite;}
+  .block-tr{stroke-dasharray:238; animation: blockDraw 7s linear 0.6s infinite;}
+  .block-bl{stroke-dasharray:238; animation: blockDraw 7s linear 0.7s  infinite;}
+  .block-br{stroke-dasharray:238; animation: blockDraw 7s linear 0.8s infinite;}
+
+  /* Fill rects (horizontal L→R reveal, sequential) */
+  .fill-tl{animation: fillTL 7s linear 0s infinite;}
+  .fill-tr{animation: fillTR 7s linear 0s infinite;}
+  .fill-bl{animation: fillBL 7s linear 0s infinite;}
+  .fill-br{animation: fillBR 7s linear 0s infinite;}
+
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 400 430):
+  Calendar with clips, header, and 2×2 event blocks
+
+  Calendar body: rounded rect 300×290 at (50,100), rx=12
+    Path start mid-bottom (200,390) → perimeter ≈ 1160
+
+  Clips (capsule shapes, w=24, h=80, rx=12):
+    Left:  cx=150, y=55→135
+    Right: cx=250, y=55→135
+
+  Top bar: (162,100)→(238,100) length=76
+
+  Header line: (50,165)→(350,165) length=300
+
+  Event blocks (w=80, h=42, rx=6):
+    TL: (95,200)   TR: (225,200)
+    BL: (95,290)    BR: (225,290)
+
+  Block centers (for traveling dot):
+    TL: (135,221)  TR: (265,221)
+    BR: (265,311)  BL: (135,311)
+-->
+<svg width="400" height="430" viewBox="0 0 400 430" fill="none">
+
+  <!-- ghost -->
+  <path d="M200,390 L62,390 A12,12 0 0,1 50,378 L50,112 A12,12 0 0,1 62,100 L338,100 A12,12 0 0,1 350,112 L350,378 A12,12 0 0,1 338,390 Z"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- calendar body (start mid-bottom, all corners interior) -->
+  <path class="cal-body"
+        d="M200,390 L62,390 A12,12 0 0,1 50,378 L50,112 A12,12 0 0,1 62,100 L338,100 A12,12 0 0,1 350,112 L350,378 A12,12 0 0,1 338,390 Z"
+        stroke="#8740FF" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <line x1="162" y1="100" x2="238" y2="100"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- top bar connecting clips -->
+  <line class="top-bar" x1="162" y1="100" x2="238" y2="100"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <path d="M138,67 L138,123 A12,12 0 0,0 162,123 L162,67 A12,12 0 0,0 138,67 Z"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- left clip (capsule) -->
+  <path class="clip-l"
+        d="M138,67 L138,123 A12,12 0 0,0 162,123 L162,67 A12,12 0 0,0 138,67 Z"
+        stroke="#AF63FF" stroke-width="1.8"/>
+
+  <!-- ghost -->
+  <path d="M238,67 L238,123 A12,12 0 0,0 262,123 L262,67 A12,12 0 0,0 238,67 Z"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- right clip (capsule) -->
+  <path class="clip-r"
+        d="M238,67 L238,123 A12,12 0 0,0 262,123 L262,67 A12,12 0 0,0 238,67 Z"
+        stroke="#AF63FF" stroke-width="1.8"/>
+
+  <!-- ghost -->
+  <line x1="50" y1="165" x2="350" y2="165"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- header divider line -->
+  <line class="header-line" x1="50" y1="165" x2="350" y2="165"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- event block fills (horizontal L→R reveal, sequential) -->
+  <rect class="fill-tl" x="95"  y="200" width="80" height="42" rx="6"
+        fill="#AF63FF" fill-opacity=".3" opacity="0"/>
+  <rect class="fill-tr" x="225" y="200" width="80" height="42" rx="6"
+        fill="#AF63FF" fill-opacity=".3" opacity="0"/>
+  <rect class="fill-bl" x="95"  y="290" width="80" height="42" rx="6"
+        fill="#AF63FF" fill-opacity=".3" opacity="0"/>
+  <rect class="fill-br" x="225" y="290" width="80" height="42" rx="6"
+        fill="#AF63FF" fill-opacity=".3" opacity="0"/>
+
+  <!-- event block strokes 2×2 -->
+  <!-- ghost -->
+  <rect x="95"  y="200" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="block-tl" x="95"  y="200" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width="1.8"/>
+  <!-- ghost -->
+  <rect x="225" y="200" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="block-tr" x="225" y="200" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width="1.8"/>
+  <!-- ghost -->
+  <rect x="95"  y="290" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="block-bl" x="95"  y="290" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width="1.8"/>
+  <!-- ghost -->
+  <rect x="225" y="290" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="block-br" x="225" y="290" width="80" height="42" rx="6"
+        stroke="#8740FF" stroke-width="1.8"/>
+
+
+</svg>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Surplus Lines Tax Filing & Reporting</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, linear
+    0-12%    staggered entry: circle → hex segments → squares
+    12-88%   hold: subtle hex rotation pulse + glow
+    88-99%   fade out (reverse order)
+    99-100%  invisible reset
+
+    Geometry adapted from Figma node 8195:205738
+    Original viewBox 345.6 scaled to 360 (factor ≈ 1.0417)
+  */
+
+  /* ── Outer circle draw-in ── */
+  @keyframes circleDraw{
+    0%      {opacity:0; stroke-dashoffset:1105;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:0;}
+    100%    {opacity:0; stroke-dashoffset:1105;}
+  }
+
+  /* ── Hex segment draw-in — staggered per segment ── */
+  @keyframes hexDraw{
+    0%      {opacity:0; stroke-dashoffset:250;}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:0;}
+    100%    {opacity:0; stroke-dashoffset:250;}
+  }
+
+  /* ── Back square: slides from upper-left, meets in the middle ── */
+  @keyframes sqBackDraw{
+    0%      {opacity:0; stroke-dashoffset:300; transform:translate(-32px,-32px);}
+    12%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    88%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    99%     {opacity:0; stroke-dashoffset:0;   transform:translate(-32px,-32px);}
+    100%    {opacity:0; stroke-dashoffset:300; transform:translate(-32px,-32px);}
+  }
+
+  /* ── Front square: slides from lower-right, meets in the middle ── */
+  @keyframes sqFrontDraw{
+    0%      {opacity:0; stroke-dashoffset:300; transform:translate(32px,32px);}
+    12%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    88%     {opacity:1; stroke-dashoffset:0;   transform:translate(0,0);}
+    99%     {opacity:0; stroke-dashoffset:0;   transform:translate(32px,32px);}
+    100%    {opacity:0; stroke-dashoffset:300; transform:translate(32px,32px);}
+  }
+
+  /* ── Glow (hold phase) ── */
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.95;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* ── Hex group subtle rotation pulse (hold phase) ── */
+  @keyframes hexPulse{
+    0%,12%  {transform:rotate(0deg);}
+    50%     {transform:rotate(6deg);}
+    88%     {transform:rotate(0deg);}
+    100%    {transform:rotate(0deg);}
+  }
+
+  /* ── Assignments ── */
+
+  .outer-circle{
+    stroke-dasharray:1105;
+    animation: circleDraw 7s linear 0s infinite, glow 3.5s ease-in-out 1.5s infinite;
+  }
+
+  .g-hex{
+    transform-origin:180px 180px;
+    animation: hexPulse 7s ease-in-out 0s infinite;
+  }
+
+  .hex-seg{
+    stroke-dasharray:250;
+    animation: hexDraw 7s linear 0s infinite;
+  }
+  .hex-s1{animation-delay:0s;}
+  .hex-s2{animation-delay:0.08s;}
+  .hex-s3{animation-delay:0.16s;}
+  .hex-s4{animation-delay:0.24s;}
+  .hex-s5{animation-delay:0.32s;}
+  .hex-s6{animation-delay:0.40s;}
+
+  .sq-back{
+    stroke-dasharray:300;
+    animation: sqBackDraw 7s linear 0s infinite;
+  }
+
+  .sq-front{
+    stroke-dasharray:300;
+    animation: sqFrontDraw 7s linear 0s infinite;
+  }
+
+  /* Ghosts slide in lockstep with their squares (no stroke-dasharray,
+     so the dashoffset keyframe values are inert — only opacity + translate apply). */
+  .sq-back-ghost{
+    animation: sqBackDraw 7s linear 0s infinite;
+  }
+
+  .sq-front-ghost{
+    animation: sqFrontDraw 7s linear 0s infinite;
+  }
+
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none">
+
+  <!-- ghost -->
+  <circle cx="180" cy="180" r="175"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Outer circle (r≈180, center 180,180) -->
+  <circle class="outer-circle"
+          cx="180" cy="180" r="175"
+          stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+  <!--
+    Hexagon segments — adapted from Figma geometry.
+    The original has a rotated hexagon whose edges cross the circle boundary,
+    creating the distinctive "shield/globe" overlap pattern.
+    Hex vertices computed from Figma path intersections,
+    rotated ~15° from standard orientation.
+  -->
+  <g class="g-hex">
+    <!-- ghost -->
+    <line x1="180" y1="5" x2="325" y2="100"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <!-- ghost -->
+    <line x1="325" y1="100" x2="325" y2="260"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <!-- ghost -->
+    <line x1="325" y1="260" x2="180" y2="355"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <!-- ghost -->
+    <line x1="180" y1="355" x2="35" y2="260"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <!-- ghost -->
+    <line x1="35" y1="260" x2="35" y2="100"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <!-- ghost -->
+    <line x1="35" y1="100" x2="180" y2="5"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+
+    <!-- Top-right edge: (180,5) → (325,100) — crosses circle at top-right -->
+    <line class="hex-seg hex-s1" x1="180" y1="5" x2="325" y2="100"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Right edge: (325,100) → (325,260) — runs along right side -->
+    <line class="hex-seg hex-s2" x1="325" y1="100" x2="325" y2="260"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Bottom-right edge: (325,260) → (180,355) — crosses circle at bottom-right -->
+    <line class="hex-seg hex-s3" x1="325" y1="260" x2="180" y2="355"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Bottom-left edge: (180,355) → (35,260) — crosses circle at bottom-left -->
+    <line class="hex-seg hex-s4" x1="180" y1="355" x2="35" y2="260"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Left edge: (35,260) → (35,100) — runs along left side -->
+    <line class="hex-seg hex-s5" x1="35" y1="260" x2="35" y2="100"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Top-left edge: (35,100) → (180,5) — crosses circle at top-left -->
+    <line class="hex-seg hex-s6" x1="35" y1="100" x2="180" y2="5"
+          stroke="#8740FF" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!--
+    Overlapping squares — representing tax filing documents.
+    From Figma: back square at (120.6→191.25), front square at (154.35→225).
+    Scaled to 360 viewBox.
+  -->
+  <!-- ghost (follows back square) -->
+  <rect class="sq-back-ghost"
+        x="121" y="121" width="74" height="74" rx="2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Back square (primary document) -->
+  <rect class="sq-back"
+        x="121" y="121" width="74" height="74" rx="2"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost (follows front square) -->
+  <rect class="sq-front-ghost"
+        x="156" y="156" width="74" height="74" rx="2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+
+  <!-- Front square (overlapping report) -->
+  <rect class="sq-front"
+        x="156" y="156" width="74" height="74" rx="2"
+        stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+
+</svg>
+</body>
+</html>

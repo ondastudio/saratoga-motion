@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Saratoga – Animation Library</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#f5f5f5;
+    color:#333;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar{
+    width:280px;
+    min-width:280px;
+    background:#fff;
+    border-right:1px solid #e0e0e0;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+  }
+  .sidebar-header{
+    padding:24px 20px 16px;
+    border-bottom:1px solid #e0e0e0;
+  }
+  .sidebar-header h1{
+    font-size:16px;
+    font-weight:700;
+    color:#8740FF;
+    letter-spacing:.02em;
+  }
+  .sidebar-header p{
+    font-size:11px;
+    color:#999;
+    margin-top:4px;
+  }
+  .nav{
+    flex:1;
+    padding:12px 0;
+    overflow-y:auto;
+  }
+
+  /* Section (top-level tab) */
+  .section{
+    margin-bottom:4px;
+  }
+  .section-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:12px 20px;
+    font-size:12px;
+    font-weight:700;
+    color:#8740FF;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    cursor:pointer;
+    user-select:none;
+    transition:background .2s;
+  }
+  .section-header:hover{
+    background:#f8f5ff;
+  }
+  .section-header .arrow{
+    font-size:9px;
+    transition:transform .2s;
+    color:#8740FF;
+  }
+  .section.open .arrow{
+    transform:rotate(90deg);
+  }
+  .section-header .count{
+    margin-left:auto;
+    font-size:10px;
+    font-weight:500;
+    color:#b394e8;
+  }
+  .section-body{
+    display:none;
+  }
+  .section.open .section-body{
+    display:block;
+  }
+
+  /* Category (nested under section) */
+  .category{
+    margin-bottom:2px;
+  }
+  .category-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 20px 10px 32px;
+    font-size:12px;
+    font-weight:600;
+    color:#555;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    cursor:pointer;
+    user-select:none;
+    transition:color .2s;
+  }
+  .category-header:hover{
+    color:#8740FF;
+  }
+  .category-header .arrow{
+    font-size:9px;
+    transition:transform .2s;
+    color:#aaa;
+  }
+  .category.open .arrow{
+    transform:rotate(90deg);
+  }
+  .category-header .count{
+    margin-left:auto;
+    font-size:10px;
+    font-weight:400;
+    color:#bbb;
+  }
+
+  /* Subcategories */
+  .subcategories{
+    display:none;
+    padding-bottom:4px;
+  }
+  .category.open .subcategories{
+    display:block;
+  }
+  .sub-item{
+    display:block;
+    padding:7px 20px 7px 48px;
+    font-size:13px;
+    color:#666;
+    text-decoration:none;
+    cursor:pointer;
+    transition:all .15s;
+    border-left:3px solid transparent;
+  }
+  .sub-item:hover{
+    color:#8740FF;
+    background:#f8f5ff;
+  }
+  .sub-item.active{
+    color:#8740FF;
+    font-weight:600;
+    background:#f3edff;
+    border-left-color:#8740FF;
+  }
+  .empty-msg{
+    padding:7px 20px 7px 48px;
+    font-size:12px;
+    color:#ccc;
+    font-style:italic;
+  }
+
+  /* ── Main area ── */
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    background:#ededed;
+    overflow:hidden;
+  }
+  .preview-bar{
+    padding:12px 24px;
+    background:#fff;
+    border-bottom:1px solid #e0e0e0;
+    font-size:13px;
+    color:#888;
+    min-height:44px;
+    display:flex;
+    align-items:center;
+  }
+  .preview-bar span{
+    color:#8740FF;
+    font-weight:600;
+  }
+  .preview-bar .spacer{flex:1;}
+  .btn-download{
+    display:none;
+    align-items:center;
+    gap:5px;
+    padding:6px 14px;
+    font-size:12px;
+    font-weight:600;
+    color:#8740FF;
+    background:#f3edff;
+    border:1px solid #e0d4f7;
+    border-radius:6px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .btn-download:hover{
+    background:#e8dcfc;
+    border-color:#c9b5f0;
+  }
+  .btn-download.visible{display:flex;}
+  .preview-container{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .iframe-wrap{
+    width:476px;
+    height:629px;
+    overflow:hidden;
+    border-radius:6px;
+    box-shadow:none;
+    background:#ededed;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .iframe-wrap iframe{
+    border:none;
+    background:transparent;
+    width:1440px;
+    height:900px;
+    transform-origin:center center;
+    display:block;
+    flex-shrink:0;
+  }
+
+  /* Welcome state */
+  .welcome{
+    text-align:center;
+    color:#bbb;
+  }
+  .welcome svg{
+    margin-bottom:16px;
+  }
+  .welcome h2{
+    font-size:18px;
+    font-weight:600;
+    color:#aaa;
+    margin-bottom:6px;
+  }
+  .welcome p{
+    font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>Saratoga</h1>
+    <p>Animation Library</p>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</aside>
+
+<main class="main">
+  <div class="preview-bar" id="previewBar">
+    <span id="barLabel">Select an animation to preview</span>
+    <div class="spacer"></div>
+    <button class="btn-download" id="btnDownload" onclick="downloadCurrent()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8.5M3.5 6.5L7 10l3.5-3.5M2 12h10" stroke="#8740FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download
+    </button>
+  </div>
+  <div class="preview-container" id="previewContainer">
+    <div class="welcome" id="welcome">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <rect x="4" y="4" width="40" height="40" rx="8" stroke="#ccc" stroke-width="2"/>
+        <path d="M16 24h16M24 16v16" stroke="#ccc" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h2>Animation Preview</h2>
+      <p>Choose an animation from the sidebar</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const sections = [
+  {
+    name: 'About us',
+    previewBg: '#000000',
+    categories: [
+      {
+        name: 'Precision',
+        folder: 'About Us',
+        items: [
+          { name: 'Precision', file: 'Precision.html' }
+        ]
+      },
+      {
+        name: 'Integrity',
+        folder: 'About Us',
+        items: [
+          { name: 'Integrity', file: 'Integrity.html' }
+        ]
+      },
+      {
+        name: 'Trust',
+        folder: 'About Us',
+        items: [
+          { name: 'Trust', file: 'Trust.html' }
+        ]
+      },
+      {
+        name: 'Expert',
+        folder: 'About Us',
+        items: [
+          { name: 'Expert', file: 'Expert.html' }
+        ]
+      },
+      {
+        name: 'Service',
+        folder: 'About Us',
+        items: [
+          { name: 'Service', file: 'Service.html' }
+        ]
+      },
+      {
+        name: 'Rigor',
+        folder: 'About Us',
+        items: [
+          { name: 'Rigor', file: 'Rigor.html' }
+        ]
+      },
+      {
+        name: 'Ownership',
+        folder: 'About Us',
+        items: [
+          { name: 'Ownership', file: 'Ownership.html' }
+        ]
+      }
+    ]
+  },
+  {
+    name: 'Solutions by Type',
+    categories: [
+      {
+        name: 'MGAs & MGUs',
+        folder: 'MGAs & MGUs',
+        items: [
+          { name: 'Distribution Channel', file: '01_Distribution_Channel.html' },
+          { name: 'Appointment Management', file: '02_Appointment_Management.html' },
+          { name: 'Surplus Lines Expertise', file: '03_Surplus_Lines_Expertise.html' },
+          { name: 'Launch Support', file: '04_Launch_Support.html' }
+        ]
+      },
+      {
+        name: 'Insurance Agencies & Brokers',
+        folder: 'Insurance Agencies & Brokers',
+        items: [
+          { name: 'File', file: '01_File_V2.html' },
+          { name: 'Monitor', file: '02_Monitor_V2.html' },
+          { name: 'Unify', file: '03_Unify_V2.html' },
+          { name: 'Scale', file: '04_Scale.html' },
+        ]
+      },
+      {
+        name: 'Wholesale + E&S Brokers',
+        folder: 'Wholesale + E&S Brokers',
+        items: [
+          { name: 'Surplus Lines Tax Filing', file: '01_Surplus_Lines_Tax_Filing.html' },
+          { name: 'Licensing Across Jurisdictions', file: '02_Licensing_Across_Jurisdictions.html' },
+          { name: 'Diligent Search Documentation', file: '03_Diligent_Search_Documentation.html' },
+          { name: 'Compliance Consulting', file: '04_Compliance_Consulting.html' }
+        ]
+      },
+      {
+        name: 'Hybrid & Fronting Carriers',
+        folder: 'Hybrid & Fronting Carriers',
+        items: [
+          { name: 'Multi-Entity Compliance', file: '01_Multi_Entity_Compliance.html' },
+          { name: 'Producer Oversight', file: '02_Producer_Oversight.html' },
+          { name: 'State Licensing', file: '03_State_Licensing.html' },
+          { name: 'Appointment Processing', file: '04_Appointment_Processing.html' },
+          { name: 'MGA Due Diligence', file: '05_MGA_Due_Diligence.html' },
+          { name: 'Regulatory Reporting', file: '06_Regulatory_Reporting.html' },
+          { name: 'Surplus Lines Support', file: '07_Surplus_Lines_Support.html' }
+        ]
+      },
+      {
+        name: 'Insurance Carriers',
+        folder: 'Insurance Carriers',
+        items: [
+          { name: 'Distribution Compliance Automation', file: '01_Distribution_Compliance_Automation.html' },
+          { name: 'Just-In-Time Appointments', file: '02_Just_In_Time_Appointments.html' },
+          { name: 'Contracting & Onboarding', file: '03_Contracting_Onboarding.html' },
+          { name: 'Regulatory Compliance & Reporting', file: '04_Regulatory_Compliance_Reporting.html' }
+        ]
+      },
+      {
+        name: 'InsurTechs',
+        folder: 'ByType_InsurTechs',
+        items: [
+          { name: 'API-First Architecture', file: '01_API_First_Architecture.html' },
+          { name: 'Speed to Market', file: '02_Speed_To_Market.html' },
+          { name: 'Scalable Compliance', file: '03_Scalable_Compliance.html' },
+          { name: 'Expert Guidance', file: '04_Expert_Guidance.html' }
+        ]
+      },
+      {
+        name: 'Adjusters & Claims Managers',
+        folder: 'Adjusters & Claims Managers',
+        items: [
+          { name: 'Multi-State Adjuster License', file: '01_Multi_State_Adjuster_License.html' },
+          { name: 'Catastrophe Deployment', file: '02_Catastrophe_Deployment.html' },
+          { name: 'Continuing Education', file: '03_Continuing_Education.html' },
+          { name: 'Emergency & Temporary Permit', file: '04_Emergency_Temporary_Permit.html' }
+        ]
+      }
+    ]
+  }
+];
+
+const nav = document.getElementById('nav');
+const barLabel = document.getElementById('barLabel');
+const btnDownload = document.getElementById('btnDownload');
+const previewContainer = document.getElementById('previewContainer');
+let activeEl = null;
+let currentPath = null;
+let currentFileName = null;
+
+// Build sidebar
+sections.forEach((sec) => {
+  const secDiv = document.createElement('div');
+  secDiv.className = 'section open';
+
+  const totalCount = sec.categories.reduce((n, c) => n + c.items.length, 0);
+
+  const secHeader = document.createElement('div');
+  secHeader.className = 'section-header';
+  secHeader.innerHTML = `<span class="arrow">&#9654;</span>${sec.name}<span class="count">${totalCount || ''}</span>`;
+  secHeader.onclick = () => secDiv.classList.toggle('open');
+  secDiv.appendChild(secHeader);
+
+  const secBody = document.createElement('div');
+  secBody.className = 'section-body';
+
+  if (sec.categories.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-msg';
+    empty.style.paddingLeft = '32px';
+    empty.textContent = 'No animations yet';
+    secBody.appendChild(empty);
+  }
+
+  sec.categories.forEach((cat) => {
+    const div = document.createElement('div');
+    div.className = 'category' + (cat.items.length ? ' open' : '');
+
+    const header = document.createElement('div');
+    header.className = 'category-header';
+    header.innerHTML = `<span class="arrow">&#9654;</span>${cat.name}<span class="count">${cat.items.length || ''}</span>`;
+    header.onclick = () => div.classList.toggle('open');
+    div.appendChild(header);
+
+    const subs = document.createElement('div');
+    subs.className = 'subcategories';
+
+    if (cat.items.length === 0) {
+      subs.innerHTML = '<div class="empty-msg">No animations yet</div>';
+    } else {
+      cat.items.forEach(item => {
+        const a = document.createElement('a');
+        a.className = 'sub-item';
+        a.textContent = item.name;
+        a.onclick = () => loadAnimation(cat, item, a, sec);
+        subs.appendChild(a);
+      });
+    }
+
+    div.appendChild(subs);
+    secBody.appendChild(div);
+  });
+
+  secDiv.appendChild(secBody);
+  nav.appendChild(secDiv);
+});
+
+function loadAnimation(cat, item, el, sec) {
+  if (activeEl) activeEl.classList.remove('active');
+  el.classList.add('active');
+  activeEl = el;
+
+  barLabel.innerHTML = `<span>${cat.name}</span>&nbsp;&nbsp;/&nbsp;&nbsp;${item.name}`;
+  btnDownload.classList.add('visible');
+
+  const path = encodeURI(`${cat.folder}/${item.file}`);
+  currentPath = path;
+  currentFileName = item.file;
+  previewContainer.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'iframe-wrap';
+  const bg = sec && sec.previewBg ? sec.previewBg : '#ededed';
+  wrap.style.background = bg;
+  document.querySelector('.main').style.background = bg;
+  const iframe = document.createElement('iframe');
+  iframe.src = path;
+  iframe.setAttribute('loading', 'lazy');
+  wrap.appendChild(iframe);
+  previewContainer.appendChild(wrap);
+
+  fitIframe();
+}
+
+function fitIframe() {
+  const iframe = previewContainer.querySelector('iframe');
+  if (!iframe) return;
+  const scale = Math.min(476 / 1440, 629 / 900) * 2;
+  iframe.style.transform = 'scale(' + scale + ')';
+}
+
+window.addEventListener('resize', fitIframe);
+
+function downloadCurrent() {
+  if (!currentPath) return;
+  const a = document.createElement('a');
+  a.href = currentPath;
+  a.download = currentFileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Saratoga – Surplus Lines & Non-Admitted Program Support</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1440px;
+    height: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  svg {
+    overflow: visible;
+  }
+
+  /* ── Pencil group: tracks the line — grows and retracts at the same speed ── */
+  .pencil {
+    animation: writeMove 7s linear infinite;
+  }
+
+  @keyframes writeMove {
+    0%, 22%   { transform: translate(0, 0); }
+    50%       { transform: translate(110px, 0); }
+    72%       { transform: translate(110px, 0); }
+    95%, 100% { transform: translate(0, 0); }
+  }
+
+  /* ── Pencil body left edge (length ~ 214) ── */
+  .body-left {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 218;
+    stroke-dashoffset: 218;
+    animation: drawBodyL 7s linear infinite, bodyGlow 4s ease-in-out 2.5s infinite;
+  }
+
+  @keyframes drawBodyL {
+    0%       { stroke-dashoffset: 218; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 218; opacity: 0; }
+  }
+
+  /* ── Pencil body right edge (length ~ 214) ── */
+  .body-right {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 218;
+    stroke-dashoffset: 218;
+    animation: drawBodyR 7s linear infinite, bodyGlow 4s ease-in-out 2.5s infinite;
+  }
+
+  @keyframes drawBodyR {
+    0%       { stroke-dashoffset: 218; opacity: 0; }
+    1%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 218; opacity: 0; }
+  }
+
+  @keyframes bodyGlow {
+    0%   { stroke-opacity: 1; }
+    25%  { stroke-opacity: 0.78; }
+    50%  { stroke-opacity: 0.97; }
+    75%  { stroke-opacity: 0.8; }
+    100% { stroke-opacity: 1; }
+  }
+
+  /* ── Pencil tip lines ── */
+  .pen-tip {
+    fill: none;
+    stroke: #8740FF;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 150;
+    stroke-dashoffset: 150;
+    animation: drawTip 7s linear infinite;
+  }
+
+  @keyframes drawTip {
+    0%       { stroke-dashoffset: 150; opacity: 0; }
+    2%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 150; opacity: 0; }
+  }
+
+  /* ── Tip graphite boundary line (length ~ 14) ── */
+  .tip-detail {
+    fill: none;
+    stroke: #C694FE;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 18;
+    stroke-dashoffset: 18;
+    animation: drawDetail 7s linear infinite;
+  }
+
+  @keyframes drawDetail {
+    0%       { stroke-dashoffset: 18; opacity: 0; }
+    3%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 18; opacity: 0; }
+  }
+
+  /* ── Pencil eraser cap (length ~ 84) ── */
+  .pen-cap {
+    fill: none;
+    stroke: #8740FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 87;
+    stroke-dashoffset: 87;
+    animation: drawCap 7s linear infinite;
+  }
+
+  @keyframes drawCap {
+    0%       { stroke-dashoffset: 87; opacity: 0; }
+    4%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 87; opacity: 0; }
+  }
+
+  /* ── Ferrule band line (length ~ 41) ── */
+  .center-line {
+    fill: none;
+    stroke: #AF63FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 44;
+    stroke-dashoffset: 44;
+    animation: drawCenter 7s linear infinite;
+  }
+
+  @keyframes drawCenter {
+    0%       { stroke-dashoffset: 44; opacity: 0; }
+    5%       { opacity: 1; }
+    12%      { stroke-dashoffset: 0; }
+    88%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 0; opacity: 0; }
+    100%     { stroke-dashoffset: 44; opacity: 0; }
+  }
+
+  /* ── Written trace line (pencil's graphite trail) ── */
+  .written {
+    fill: none;
+    stroke: #8740FF;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-dasharray: 110;
+    stroke-dashoffset: 110;
+    animation: drawWritten 7s linear infinite;
+  }
+
+  @keyframes drawWritten {
+    0%, 22%  { stroke-dashoffset: 110; opacity: 0; }
+    23%      { opacity: 1; }
+    50%      { stroke-dashoffset: 0; }
+    78%      { stroke-dashoffset: 0; opacity: 1; }
+    99%      { stroke-dashoffset: 110; opacity: 0; }
+    100%     { stroke-dashoffset: 110; opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+
+  <!-- Written trace line: revealed progressively as the pencil moves right -->
+  <!-- ghost -->
+  <line x1="35" y1="325" x2="145" y2="325" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="written"
+        x1="35" y1="325" x2="145" y2="325" />
+
+  <g class="pencil">
+
+    <!-- Pencil body left edge: tip base left -> ferrule band left -->
+    <!-- ghost -->
+    <line x1="54.99" y1="276.05" x2="206.68" y2="124.37" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="body-left"
+          x1="54.99" y1="276.05" x2="206.68" y2="124.37" />
+
+    <!-- Pencil body right edge: tip base right -> ferrule band right -->
+    <!-- ghost -->
+    <line x1="83.95" y1="305.00" x2="235.62" y2="153.33" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="body-right"
+          x1="83.95" y1="305.00" x2="235.62" y2="153.33" />
+
+    <!-- Pencil tip: two sides meeting at point, no base closure -->
+    <!-- ghost -->
+    <path d="M54.99,276.05 L35,325 L83.95,305.00 Z" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="pen-tip"
+          d="M54.99,276.05 L35,325 L83.95,305.00 Z" />
+
+    <!-- Graphite boundary: separates lead from wood -->
+    <line class="tip-detail"
+          x1="42" y1="308" x2="52" y2="318" />
+
+    <!-- Pencil eraser cap: up left, rounded top corners, down right -->
+    <!-- ghost -->
+    <path d="M206.68,124.37 L219.13,111.92 A6.75,6.75 0 0 1 228.67,111.92 L248.08,131.33 A6.75,6.75 0 0 1 248.08,140.87 L235.62,153.33" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <path class="pen-cap"
+          d="M206.68,124.37
+             L219.13,111.92
+             A6.75,6.75 0 0 1 228.67,111.92
+             L248.08,131.33
+             A6.75,6.75 0 0 1 248.08,140.87
+             L235.62,153.33" />
+
+    <!-- Ferrule band: perpendicular line between shaft and eraser -->
+    <!-- ghost -->
+    <line x1="206.68" y1="124.37" x2="235.62" y2="153.33" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+    <line class="center-line"
+          x1="206.68" y1="124.37" x2="235.62" y2="153.33" />
+
+  </g>
+
+</svg>
+
+</body>
+</html>

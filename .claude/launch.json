@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "animation",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "http-server", "/Users/ray/Library/Mobile Documents/com~apple~CloudDocs/Documents/Onda/Saratoga/Animation", "-p", "8091", "-c-1", "--silent"],
+      "port": 8091
+    }
+  ]
+}

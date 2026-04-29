@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Multi-Entity Multi-Program Compliance Management</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px;height:900px;
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s cycle, linear. Geometry faithful to Figma node 8017:120014:
+      • 2 equal circles (R=123.75) centered at (146.25, 213.75) and (213.75, 146.25),
+        offset diagonally so they intersect along the y=x line — a Venn/vesica pattern.
+      • Each circle passes through exactly 4 of the 8 nodes (at its 12/3/6/9 positions).
+      • 2x2 grid of rounded squares at shared center (180, 180).
+  */
+
+  @keyframes arcDraw{
+    0%      {opacity:0; stroke-dashoffset:var(--len);}
+    12%     {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:0;}
+    100%    {opacity:0; stroke-dashoffset:var(--len);}
+  }
+
+  @keyframes nodeReveal{
+    0%      {opacity:0; transform:scale(0);}
+    12%     {opacity:1; transform:scale(1);}
+    88%     {opacity:1; transform:scale(1);}
+    99%     {opacity:0; transform:scale(1);}
+    100%    {opacity:0; transform:scale(0);}
+  }
+
+  /* Square draw — quick draw window so each square pops in distinctly */
+  @keyframes squareDraw{
+    0%      {opacity:0; stroke-dashoffset:84;}
+    5%      {opacity:1; stroke-dashoffset:0;}
+    88%     {opacity:1; stroke-dashoffset:0;}
+    99%     {opacity:0; stroke-dashoffset:0;}
+    100%    {opacity:0; stroke-dashoffset:84;}
+  }
+
+  /* Node ring pulse — expanding ripple emanating from each node's outer ring */
+  @keyframes nodePulse{
+    0%   {transform:scale(1);   stroke-opacity:.7;}
+    100% {transform:scale(3.2); stroke-opacity:0;}
+  }
+  @keyframes nodePulseShow{
+    0%, 14%   {opacity:0;}
+    15%, 87%  {opacity:1;}
+    88%, 100% {opacity:0;}
+  }
+
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.96;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  .arc{fill:none; stroke-width:1.8; stroke-linecap:round; stroke-dasharray:var(--len);}
+  /* Circle A quadrants (staggered draw-in around the circle) */
+  .arc-a1{stroke:#AF63FF; animation: arcDraw 7s linear 0s    infinite, glow 3.5s ease-in-out 1.20s infinite;}
+  .arc-a2{stroke:#AF63FF; animation: arcDraw 7s linear 0.06s infinite, glow 3.5s ease-in-out 1.26s infinite;}
+  .arc-a3{stroke:#AF63FF; animation: arcDraw 7s linear 0.12s infinite, glow 3.5s ease-in-out 1.32s infinite;}
+  .arc-a4{stroke:#AF63FF; animation: arcDraw 7s linear 0.18s infinite, glow 3.5s ease-in-out 1.38s infinite;}
+  /* Circle B quadrants (offset by 0.14s from circle A) */
+  .arc-b1{stroke:#8740FF; animation: arcDraw 7s linear 0.14s infinite, glow 3.5s ease-in-out 1.40s infinite;}
+  .arc-b2{stroke:#8740FF; animation: arcDraw 7s linear 0.20s infinite, glow 3.5s ease-in-out 1.46s infinite;}
+  .arc-b3{stroke:#8740FF; animation: arcDraw 7s linear 0.26s infinite, glow 3.5s ease-in-out 1.52s infinite;}
+  .arc-b4{stroke:#8740FF; animation: arcDraw 7s linear 0.32s infinite, glow 3.5s ease-in-out 1.58s infinite;}
+
+  .node{transform-box:fill-box; transform-origin:center; animation: nodeReveal 7s linear 0s infinite;}
+  .n2{animation-delay:0.06s;}
+  .n3{animation-delay:0.12s;}
+  .n4{animation-delay:0.18s;}
+  .n5{animation-delay:0.24s;}
+  .n6{animation-delay:0.30s;}
+  .n7{animation-delay:0.36s;}
+  .n8{animation-delay:0.42s;}
+
+  .square{
+    fill:none; stroke:#8740FF; stroke-width:1.8;
+    stroke-dasharray:84;
+    animation: squareDraw 7s linear 0s infinite;
+    animation-fill-mode: backwards;
+  }
+  .sq2{animation-delay:0.4s;}
+  .sq3{animation-delay:0.8s;}
+  .sq4{animation-delay:1.2s;}
+
+  .node-pulse{
+    fill:none; stroke-width:1.8;
+    transform-box:fill-box; transform-origin:center;
+    opacity:0;
+    animation: nodePulse 2.2s ease-out infinite,
+               nodePulseShow 7s linear infinite;
+  }
+  /* Stagger each node pulse so they don't all fire in unison */
+  .np-2{ animation-delay: 0.27s, 0s; }
+  .np-3{ animation-delay: 0.54s, 0s; }
+  .np-4{ animation-delay: 0.81s, 0s; }
+  .np-5{ animation-delay: 1.08s, 0s; }
+  .np-6{ animation-delay: 1.35s, 0s; }
+  .np-7{ animation-delay: 1.62s, 0s; }
+  .np-8{ animation-delay: 1.89s, 0s; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 360 360" width="360" height="360" fill="none" overflow="visible">
+
+  <!-- CIRCLE A — 4 arcs (78° each, 6° gap around each node) composing the circle.
+       Center (146.25, 213.75), R=123.75. Quadrants: top→right, right→bottom, bottom→left, left→top. -->
+  <!-- ghost (Q1..Q4) -->
+  <path d="M159.18,90.68 A123.75,123.75 0 0,1 269.32,200.82" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M269.32,226.68 A123.75,123.75 0 0,1 159.18,336.82" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M133.32,336.82 A123.75,123.75 0 0,1 23.18,226.68" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M23.18,200.82 A123.75,123.75 0 0,1 133.32,90.68" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- real arcs -->
+  <path class="arc arc-a1" style="--len:170" d="M159.18,90.68 A123.75,123.75 0 0,1 269.32,200.82" />
+  <path class="arc arc-a2" style="--len:170" d="M269.32,226.68 A123.75,123.75 0 0,1 159.18,336.82" />
+  <path class="arc arc-a3" style="--len:170" d="M133.32,336.82 A123.75,123.75 0 0,1 23.18,226.68" />
+  <path class="arc arc-a4" style="--len:170" d="M23.18,200.82 A123.75,123.75 0 0,1 133.32,90.68" />
+
+  <!-- CIRCLE B — 4 arcs (78° each) composing the circle.
+       Center (213.75, 146.25), R=123.75. -->
+  <!-- ghost -->
+  <path d="M226.68,23.18 A123.75,123.75 0 0,1 336.82,133.32" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M336.82,159.18 A123.75,123.75 0 0,1 226.68,269.32" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M200.82,269.32 A123.75,123.75 0 0,1 90.68,159.18" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <path d="M90.68,133.32 A123.75,123.75 0 0,1 200.82,23.18" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- real arcs -->
+  <path class="arc arc-b1" style="--len:170" d="M226.68,23.18 A123.75,123.75 0 0,1 336.82,133.32" />
+  <path class="arc arc-b2" style="--len:170" d="M336.82,159.18 A123.75,123.75 0 0,1 226.68,269.32" />
+  <path class="arc arc-b3" style="--len:170" d="M200.82,269.32 A123.75,123.75 0 0,1 90.68,159.18" />
+  <path class="arc arc-b4" style="--len:170" d="M90.68,133.32 A123.75,123.75 0 0,1 200.82,23.18" />
+
+  <!-- 8 NODES — double-ring circles (outer r=8, inner r=3), matching Compliance Consulting sizing.
+       Colour matches the circle each sits on. -->
+
+  <!-- Circle A (AF63FF) nodes — top/right/bottom/left of its own circle -->
+  <g class="node">
+    <circle cx="146.25" cy="90" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-1" cx="146.25" cy="90" r="8" stroke="#AF63FF"/>
+    <circle cx="146.25" cy="90" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n2">
+    <circle cx="270" cy="213.75" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-2" cx="270" cy="213.75" r="8" stroke="#AF63FF"/>
+    <circle cx="270" cy="213.75" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n3">
+    <circle cx="146.25" cy="337.5" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-3" cx="146.25" cy="337.5" r="8" stroke="#AF63FF"/>
+    <circle cx="146.25" cy="337.5" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n4">
+    <circle cx="22.5" cy="213.75" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-4" cx="22.5" cy="213.75" r="8" stroke="#AF63FF"/>
+    <circle cx="22.5" cy="213.75" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+
+  <!-- Circle B (8740FF) nodes — top/right/bottom/left of its own circle -->
+  <g class="node n5">
+    <circle cx="213.75" cy="22.5" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-5" cx="213.75" cy="22.5" r="8" stroke="#8740FF"/>
+    <circle cx="213.75" cy="22.5" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n6">
+    <circle cx="337.5" cy="146.25" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-6" cx="337.5" cy="146.25" r="8" stroke="#8740FF"/>
+    <circle cx="337.5" cy="146.25" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n7">
+    <circle cx="213.75" cy="270" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-7" cx="213.75" cy="270" r="8" stroke="#8740FF"/>
+    <circle cx="213.75" cy="270" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+  <g class="node n8">
+    <circle cx="90" cy="146.25" r="8" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle class="node-pulse np-8" cx="90" cy="146.25" r="8" stroke="#8740FF"/>
+    <circle cx="90" cy="146.25" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+
+  <!-- 2x2 GRID of rounded squares — Figma 22.5 outer (w/ 1.8 stroke → 20.7 drawable)
+       centered at (180,180), 22.5px gap between squares. -->
+  <rect x="147.15" y="147.15" width="20.7" height="20.7" rx="1.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="square" x="147.15" y="147.15" width="20.7" height="20.7" rx="1.5"/>
+
+  <rect x="192.15" y="147.15" width="20.7" height="20.7" rx="1.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="square sq2" x="192.15" y="147.15" width="20.7" height="20.7" rx="1.5"/>
+
+  <rect x="147.15" y="192.15" width="20.7" height="20.7" rx="1.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="square sq3" x="147.15" y="192.15" width="20.7" height="20.7" rx="1.5"/>
+
+  <rect x="192.15" y="192.15" width="20.7" height="20.7" rx="1.5"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="square sq4" x="192.15" y="192.15" width="20.7" height="20.7" rx="1.5"/>
+
+</svg>
+</body>
+</html>

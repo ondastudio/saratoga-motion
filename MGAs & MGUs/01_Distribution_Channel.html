@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Distribution Channel Animated</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    LOOP — 7s total cycle (immediate restart)
+    0–12%    fade-in + staggered entry
+    12–88%   hold (pulse travels, nodes glow)
+    88–99%   fade out
+    99–100%  imperceptible reset (70ms)
+  */
+
+  /* ── keyframes ── */
+
+  /* Circle draw-in: circumference 2*pi*30 ≈ 189 → 190 */
+  @keyframes circleDraw{
+    0%   {opacity:0; stroke-dashoffset:190;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:190;}
+  }
+
+  /* Connection line draw-in: length=70 → dasharray 75 */
+  @keyframes connDraw{
+    0%   {opacity:0; stroke-dashoffset:75;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:75;}
+  }
+
+  /* General reveal (fade in / hold / fade out) */
+  @keyframes reveal{
+    0%   {opacity:0;}
+    12%  {opacity:1;}
+    88%  {opacity:1;}
+    99%  {opacity:0;}
+    100% {opacity:0;}
+  }
+
+  /* Node glow during hold */
+  @keyframes nodeGlow{
+    0%  {stroke-opacity:1;}  20%{stroke-opacity:.78;}
+    47% {stroke-opacity:.97;} 61%{stroke-opacity:.76;}
+    80% {stroke-opacity:.92;} 100%{stroke-opacity:1;}
+  }
+
+  /* Traveling pulse along the path TL→TC→MC→BC→BR */
+  @keyframes travelPulse{
+    0%,8%   {opacity:0; transform:translate(0,0);}
+    12%     {opacity:.9; transform:translate(0,0);}
+    26%     {opacity:.9; transform:translate(130px,0);}
+    41%     {opacity:.9; transform:translate(130px,130px);}
+    56%     {opacity:.9; transform:translate(130px,260px);}
+    71%     {opacity:.9; transform:translate(260px,260px);}
+    74%,81% {opacity:.6; transform:translate(260px,260px);}
+    88%     {opacity:0;  transform:translate(260px,260px);}
+    100%    {opacity:0;  transform:translate(0,0);}
+  }
+
+  /* Pulse ring: follows the dot path with a breathing scale */
+  @keyframes pulseRing{
+    0%,8%   {opacity:0; transform:translate(0,0) scale(1);}
+    12%     {opacity:.45; transform:translate(0,0) scale(1);}
+    26%     {opacity:.45; transform:translate(130px,0) scale(1);}
+    41%     {opacity:.45; transform:translate(130px,130px) scale(1);}
+    56%     {opacity:.45; transform:translate(130px,260px) scale(1);}
+    71%     {opacity:.45; transform:translate(260px,260px) scale(1);}
+    74%,81% {opacity:.25; transform:translate(260px,260px) scale(1);}
+    88%     {opacity:0;  transform:translate(260px,260px) scale(1);}
+    100%    {opacity:0;  transform:translate(0,0) scale(1);}
+  }
+
+  /* Breathing scale on the pulse ring */
+  @keyframes breathe{
+    0%  {r:10;}
+    50% {r:18;}
+    100%{r:10;}
+  }
+
+  /* ── assignments ── */
+
+  /* Connected path circles: TL, TC, MC, BC, BR  (staggered entry) */
+  .c-tl{stroke-dasharray:190; animation: circleDraw 7s linear 0s    infinite, nodeGlow 6s ease-in-out 2s infinite;}
+  .c-tc{stroke-dasharray:190; animation: circleDraw 7s linear 0.1s  infinite, nodeGlow 6s ease-in-out 2.3s infinite;}
+  .c-mc{stroke-dasharray:190; animation: circleDraw 7s linear 0.2s  infinite, nodeGlow 6s ease-in-out 2.5s infinite;}
+  .c-bc{stroke-dasharray:190; animation: circleDraw 7s linear 0.3s  infinite, nodeGlow 6s ease-in-out 2.7s infinite;}
+  .c-br{stroke-dasharray:190; animation: circleDraw 7s linear 0.4s  infinite, nodeGlow 6s ease-in-out 2.9s infinite;}
+
+  /* Isolated circles (later entry, no glow) */
+  .c-tr{stroke-dasharray:190; animation: circleDraw 7s linear 0.35s infinite;}
+  .c-ml{stroke-dasharray:190; animation: circleDraw 7s linear 0.45s infinite;}
+  .c-mr{stroke-dasharray:190; animation: circleDraw 7s linear 0.55s infinite;}
+  .c-bl{stroke-dasharray:190; animation: circleDraw 7s linear 0.65s infinite;}
+
+  /* Connection lines along path (staggered after circles) */
+  .conn-1{stroke-dasharray:75; animation: connDraw 7s linear 0.55s infinite;}
+  .conn-2{stroke-dasharray:75; animation: connDraw 7s linear 0.75s infinite;}
+  .conn-3{stroke-dasharray:75; animation: connDraw 7s linear 0.95s infinite;}
+  .conn-4{stroke-dasharray:75; animation: connDraw 7s linear 1.15s infinite;}
+
+  /* Traveling pulse dot */
+  .pulse-dot{animation: travelPulse 7s linear 0s infinite;}
+
+  /* Pulse ring following the dot with breathing effect */
+  .pulse-ring{animation: pulseRing 7s linear 0s infinite, breathe 1.2s ease-in-out 1.2s infinite;}
+
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 400 400):
+  3×3 grid of circles, r=30, stroke-width=5
+  Columns: 70, 200, 330    Rows: 70, 200, 330
+
+  Connected path (distribution channel):
+    TL(70,70) ─ TC(200,70) │ MC(200,200) │ BC(200,330) ─ BR(330,330)
+
+  Isolated nodes: TR(330,70), ML(70,200), MR(330,200), BL(70,330)
+
+  Connection lines (between circle edges, r=30):
+    H1: (100,70)→(170,70)     length=70
+    V1: (200,100)→(200,170)   length=70
+    V2: (200,230)→(200,300)   length=70
+    H2: (230,330)→(300,330)   length=70
+-->
+<svg width="400" height="400" viewBox="0 0 400 400" fill="none">
+
+  <!-- ── connection lines (animated, draw along path) ── -->
+  <!-- ghost -->
+  <line x1="100" y1="70"  x2="170" y2="70"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <line class="conn-1" x1="100" y1="70"  x2="170" y2="70"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- ghost -->
+  <line x1="200" y1="100" x2="200" y2="170"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <line class="conn-2" x1="200" y1="100" x2="200" y2="170"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- ghost -->
+  <line x1="200" y1="230" x2="200" y2="300"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <line class="conn-3" x1="200" y1="230" x2="200" y2="300"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- ghost -->
+  <line x1="230" y1="330" x2="300" y2="330"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <line class="conn-4" x1="230" y1="330" x2="300" y2="330"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ── circles (animated) ── -->
+  <!-- connected path nodes -->
+  <!-- ghost -->
+  <circle cx="70"  cy="70"  r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-tl" cx="70"  cy="70"  r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="200" cy="70"  r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-tc" cx="200" cy="70"  r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="200" cy="200" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-mc" cx="200" cy="200" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="200" cy="330" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-bc" cx="200" cy="330" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="330" cy="330" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-br" cx="330" cy="330" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- isolated nodes -->
+  <!-- ghost -->
+  <circle cx="330" cy="70"  r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-tr" cx="330" cy="70"  r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="70"  cy="200" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-ml" cx="70"  cy="200" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="330" cy="200" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-mr" cx="330" cy="200" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <circle cx="70"  cy="330" r="30" stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <circle class="c-bl" cx="70"  cy="330" r="30" stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- pulse ring (expands at each node) -->
+  <circle class="pulse-ring" cx="70" cy="70" r="8"
+          stroke="#AF63FF" stroke-width="1.8" fill="none" opacity="0"/>
+
+  <!-- traveling pulse dot -->
+  <circle class="pulse-dot" cx="70" cy="70" r="4"
+          fill="#C694FE" opacity="0"/>
+
+</svg>
+</body>
+</html>

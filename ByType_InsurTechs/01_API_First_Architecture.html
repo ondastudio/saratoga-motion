@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – API-First Architecture</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    API-LIFECYCLE STORY (7s loop):
+    LOOP — 7s cycle, immediate restart
+      0–12%   staggered draw-in
+      12–88%  hold (glow on nodes)
+      88–99%  fade out
+      99–100% reset
+  */
+
+  @keyframes reveal{
+    0%      {opacity:0;}
+    12%     {opacity:1;}
+    88%     {opacity:1;}
+    99%     {opacity:0;}
+    100%    {opacity:0;}
+  }
+
+  /* outer ring: each arc is ~174° of r=155 circle ≈ 471, round to 475 */
+  @keyframes outerDraw{
+    0%   {opacity:0; stroke-dashoffset:475;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:475;}
+  }
+
+  /* large node circle: circumference = 2*PI*38 ≈ 239 */
+  @keyframes lgNodeDraw{
+    0%   {opacity:0; stroke-dashoffset:242;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:242;}
+  }
+
+  /* medium node circle: circumference = 2*PI*27 ≈ 170 */
+  @keyframes mdNodeDraw{
+    0%   {opacity:0; stroke-dashoffset:172;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:172;}
+  }
+
+  /* small node circle: circumference = 2*PI*21 ≈ 132 */
+  @keyframes smNodeDraw{
+    0%   {opacity:0; stroke-dashoffset:134;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:134;}
+  }
+
+  /* connection lines: variable lengths */
+  @keyframes connDraw1{
+    0%   {opacity:0; stroke-dashoffset:110;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:110;}
+  }
+  @keyframes connDraw2{
+    0%   {opacity:0; stroke-dashoffset:100;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:100;}
+  }
+  @keyframes connDraw3{
+    0%   {opacity:0; stroke-dashoffset:92;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:92;}
+  }
+
+  /* small dots at corners: circumference = 2*PI*4 ≈ 25 */
+  @keyframes dotDraw{
+    0%   {opacity:0; stroke-dashoffset:27;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:27;}
+  }
+
+  /* glow pulse during hold */
+  @keyframes glow{
+    0%,17%  {stroke-opacity:1;}
+    40%     {stroke-opacity:1;}
+    55%     {stroke-opacity:1;}
+    70%     {stroke-opacity:1;}
+    78%,100%{stroke-opacity:1;}
+  }
+
+  /* ── assignments ── */
+
+  .outer-ring{
+    stroke-dasharray:475;
+    animation: outerDraw 7s linear infinite;
+  }
+  .outer-ring-b{
+    stroke-dasharray:475;
+    animation: outerDraw 7s linear 0.07s infinite;
+  }
+  .lg-node{
+    stroke-dasharray:242;
+    animation: lgNodeDraw 7s linear 0.15s infinite, glow 7s ease-in-out 0.15s infinite;
+  }
+  .md-node{
+    stroke-dasharray:172;
+    animation: mdNodeDraw 7s linear 0.25s infinite, glow 7s ease-in-out 0.25s infinite;
+  }
+  .sm-node{
+    stroke-dasharray:134;
+    animation: smNodeDraw 7s linear 0.35s infinite, glow 7s ease-in-out 0.35s infinite;
+  }
+  .conn-1{
+    stroke-dasharray:110;
+    animation: connDraw1 7s linear 0.5s infinite;
+  }
+  .conn-2{
+    stroke-dasharray:100;
+    animation: connDraw2 7s linear 0.6s infinite;
+  }
+  .conn-3{
+    stroke-dasharray:92;
+    animation: connDraw3 7s linear 0.7s infinite;
+  }
+  .corner-dot{
+    stroke-dasharray:27;
+    animation: dotDraw 7s linear 0.85s infinite;
+  }
+  .corner-dot-2{
+    stroke-dasharray:27;
+    animation: dotDraw 7s linear 0.95s infinite;
+  }
+</style>
+</head>
+<body>
+<!--
+  Geometry (viewBox 0 0 360 360):
+  Outer circle: center(180,180) r=155
+  Large node:   center(236.25, 191.25) r=38   right of center
+  Medium node:  center(123.75, 123.75) r=27   upper-left
+  Small node:   center(101.25, 247.5)  r=21   lower-left
+  TL dot:       center(70.4, 70.4)     r=8    ON outer ring (NW)
+  BR dot:       center(289.6, 289.6)   r=8    ON outer ring (SE)
+  All connections meet at circle boundaries (edge-to-edge).
+-->
+<svg width="360" height="360" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ghost: outer ring as 2 arcs with gaps at corner dots -->
+  <path d="M76.14,64.94 A155,155 0 0,1 295.06,283.86"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <path d="M283.86,295.06 A155,155 0 0,1 64.94,76.14"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- outer ring arc A: TL → BR via top-right -->
+  <path class="outer-ring"
+        d="M76.14,64.94 A155,155 0 0,1 295.06,283.86"
+        stroke="#8740FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <!-- outer ring arc B: BR → TL via bottom-left -->
+  <path class="outer-ring-b"
+        d="M283.86,295.06 A155,155 0 0,1 64.94,76.14"
+        stroke="#8740FF" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+  <!-- connection: TL dot → medium node -->
+  <line x1="76.06" y1="76.06" x2="104.66" y2="104.66"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="conn-1"
+        x1="76.06" y1="76.06" x2="104.66" y2="104.66"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- connection: medium node → large node -->
+  <line x1="146.89" y1="137.63" x2="203.69" y2="171.71"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="conn-2"
+        x1="146.89" y1="137.63" x2="203.69" y2="171.71"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- connection: medium node → small node -->
+  <line x1="118.92" y1="150.32" x2="105.01" y2="226.84"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="conn-3"
+        x1="118.92" y1="150.32" x2="105.01" y2="226.84"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- connection: small node → large node -->
+  <line x1="120.63" y1="239.41" x2="201.16" y2="205.88"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="conn-1"
+        x1="120.63" y1="239.41" x2="201.16" y2="205.88"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"
+        style="animation: connDraw1 7s linear 0.55s infinite;"/>
+
+  <!-- connection: large node → BR dot -->
+  <line x1="254.38" y1="224.65" x2="285.78" y2="282.57"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15"/>
+  <line class="conn-2"
+        x1="254.38" y1="224.65" x2="285.78" y2="282.57"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"
+        style="animation: connDraw2 7s linear 0.65s infinite;"/>
+
+  <!-- ghost -->
+  <circle cx="236.25" cy="191.25" r="38"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- large node -->
+  <circle class="lg-node"
+          cx="236.25" cy="191.25" r="38"
+          stroke="#8740FF" stroke-width="1.8" fill="none"
+          stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <circle cx="123.75" cy="123.75" r="27"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- medium node -->
+  <circle class="md-node"
+          cx="123.75" cy="123.75" r="27"
+          stroke="#8740FF" stroke-width="1.8" fill="none"
+          stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <circle cx="101.25" cy="247.5" r="21"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- small node -->
+  <circle class="sm-node"
+          cx="101.25" cy="247.5" r="21"
+          stroke="#C694FE" stroke-width="1.8" fill="none"
+          stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <circle cx="70.4" cy="70.4" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- corner dot top-left (on outer ring) -->
+  <circle class="corner-dot"
+          cx="70.4" cy="70.4" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"
+          stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <circle cx="289.6" cy="289.6" r="4"
+          stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- corner dot bottom-right (on outer ring) -->
+  <circle class="corner-dot-2"
+          cx="289.6" cy="289.6" r="4"
+          stroke="#C694FE" stroke-width="1.8" fill="none"
+          stroke-linecap="round"/>
+
+</svg>
+</body>
+</html>

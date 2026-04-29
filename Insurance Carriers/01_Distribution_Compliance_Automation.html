@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Distribution Compliance Automation</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    automation-software icon — hexagonal node network
+    LOOP — 7s total cycle, snail/spiral entry from center outward
+    0–12%   each element's draw-in (staggered in spiral order)
+    12–88%  hold (glow pulse)
+    88–99%  exit (fade)
+    99–100% invisible reset
+
+    Spiral order: inner-top → inner-right → convergence → inner-left → back
+    to inner-top, then jump outward to top → upper-right → lower-right →
+    bottom → lower-left → upper-left → back to top.
+  */
+
+  /* Hex node draw-in: perimeter of small hexagon ~43.2, overshoot to 46 */
+  @keyframes hexNodeDraw{
+    0%   {opacity:0; stroke-dashoffset:46;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:46;}
+  }
+
+  /* Connection line draw-in (length set per element via --len) */
+  @property --offset { syntax:'<number>'; inherits:false; initial-value:0; }
+  @keyframes connDraw{
+    0%   {opacity:0; stroke-dashoffset:var(--len);}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:var(--len);}
+  }
+
+  /* Glow pulse during hold */
+  @keyframes glow{
+    0%{stroke-opacity:1;} 25%{stroke-opacity:.78;}
+    50%{stroke-opacity:.97;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  /* Pulse ring — expands outward and fades when the incoming line completes
+     (style mirrors the breathe ring in Licensing Across Jurisdictions) */
+  @keyframes hexPulseRing{
+    0%   {opacity:0; transform: scale(1);}
+    1%   {opacity:.6; transform: scale(1); animation-timing-function: ease-out;}
+    32%  {opacity:0; transform: scale(3.4);}
+    100% {opacity:0; transform: scale(3.4);}
+  }
+
+  /* Spiral order — center outward, 150ms staggers, 10s loop
+     1. inner-top (n4)        @ 0.00s
+     2. c5                    @ 0.15s
+     3. inner-right (n6)      @ 0.30s
+     4. c7                    @ 0.45s
+     5. c8 reversed           @ 0.60s
+     6. inner-left (n5)       @ 0.75s
+     7. c6 reversed           @ 0.90s
+     8. top (n1)              @ 1.05s
+     9. c2                    @ 1.20s
+     10. upper-right (n3)     @ 1.35s
+     11. c4                   @ 1.50s
+     12. lower-right (n8)     @ 1.65s
+     13. c10                  @ 1.80s
+     14. bottom (n9)          @ 1.95s
+     15. c9 reversed          @ 2.10s
+     16. lower-left (n7)      @ 2.25s
+     17. c3 reversed          @ 2.40s
+     18. upper-left (n2)      @ 2.55s
+     19. c1 reversed          @ 2.70s
+  */
+  .node-4{stroke-dasharray:46; animation:hexNodeDraw 7s linear 0.00s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-6{stroke-dasharray:46; animation:hexNodeDraw 7s linear 0.30s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-5{stroke-dasharray:46; animation:hexNodeDraw 7s linear 0.75s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-1{stroke-dasharray:46; animation:hexNodeDraw 7s linear 1.05s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-3{stroke-dasharray:46; animation:hexNodeDraw 7s linear 1.35s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-8{stroke-dasharray:46; animation:hexNodeDraw 7s linear 1.65s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-9{stroke-dasharray:46; animation:hexNodeDraw 7s linear 1.95s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-7{stroke-dasharray:46; animation:hexNodeDraw 7s linear 2.25s infinite both, glow 3s ease-in-out 4.0s infinite;}
+  .node-2{stroke-dasharray:46; animation:hexNodeDraw 7s linear 2.55s infinite both, glow 3s ease-in-out 4.0s infinite;}
+
+  /* Pulse rings — expand around each hex when its incoming line completes.
+     Delay = pulse_time − 0.6s (peak at 6% of 10s cycle). */
+  .pulse-ring{transform-box:fill-box; transform-origin:center; opacity:0;}
+  .pulse-n4{animation: hexPulseRing 7s linear 1.40s infinite both;}
+  .pulse-n6{animation: hexPulseRing 7s linear 0.98s infinite both;}
+  .pulse-n5{animation: hexPulseRing 7s linear 1.30s infinite both;}
+  .pulse-n1{animation: hexPulseRing 7s linear 2.66s infinite both;}
+  .pulse-n3{animation: hexPulseRing 7s linear 1.72s infinite both;}
+  .pulse-n8{animation: hexPulseRing 7s linear 1.93s infinite both;}
+  .pulse-n9{animation: hexPulseRing 7s linear 2.14s infinite both;}
+  .pulse-n7{animation: hexPulseRing 7s linear 2.35s infinite both;}
+  .pulse-n2{animation: hexPulseRing 7s linear 2.56s infinite both;}
+
+  .c5{--len:97;  stroke-dasharray:97;  animation:connDraw 7s linear 0.15s infinite both;}
+  .c7{--len:47;  stroke-dasharray:47;  animation:connDraw 7s linear 0.45s infinite both;}
+  .c8{--len:47;  stroke-dasharray:47;  animation:connDraw 7s linear 0.60s infinite both;}
+  .c6{--len:97;  stroke-dasharray:97;  animation:connDraw 7s linear 0.90s infinite both;}
+  .c2{--len:123; stroke-dasharray:123; animation:connDraw 7s linear 1.20s infinite both;}
+  .c4{--len:126; stroke-dasharray:126; animation:connDraw 7s linear 1.50s infinite both;}
+  .c10{--len:123;stroke-dasharray:123; animation:connDraw 7s linear 1.80s infinite both;}
+  .c9{--len:123; stroke-dasharray:123; animation:connDraw 7s linear 2.10s infinite both;}
+  .c3{--len:126; stroke-dasharray:126; animation:connDraw 7s linear 2.40s infinite both;}
+  .c1{--len:123; stroke-dasharray:123; animation:connDraw 7s linear 2.70s infinite both;}
+</style>
+</head>
+<body>
+<svg width="360" height="360" viewBox="0 0 360 360" overflow="visible" fill="none">
+
+  <!-- ═══ CONNECTION LINES (secondary/tertiary, drawn after nodes) ═══ -->
+
+  <!-- ghost -->
+  <line x1="60.77" y1="90.18" x2="164.23" y2="27.93"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- c1 reversed: Upper-left → Top (draws inward toward top in spiral) -->
+  <line class="c1" x1="60.77" y1="90.18" x2="164.23" y2="27.93"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="195.77" y1="27.93" x2="299.23" y2="90.18"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Top → Upper-right (10-unit gap each end) -->
+  <line class="c2" x1="195.77" y1="27.93" x2="299.23" y2="90.18"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="45" y1="242.18" x2="45" y2="117.83"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- c3 reversed: Lower-left → Upper-left vertical (draws upward in spiral) -->
+  <line class="c3" x1="45" y1="242.18" x2="45" y2="117.83"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="315" y1="117.83" x2="315" y2="242.18"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Upper-right → Lower-right vertical (10-unit gap each end) -->
+  <line class="c4" x1="315" y1="117.83" x2="315" y2="242.18"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <polyline points="195.59,122.10 236.26,148.5 236.26,195.45"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner-top → upper-right corner → Inner-right (10-unit gap each end) -->
+  <polyline class="c5" points="195.59,122.10 236.26,148.5 236.26,195.45"
+        stroke="#AF63FF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <polyline points="123.76,195.45 123.76,148.5 164.41,122.10"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- c6 reversed: Inner-left → upper-left corner → Inner-top (closes inner spiral) -->
+  <polyline class="c6" points="123.76,195.45 123.76,148.5 164.41,122.10"
+        stroke="#AF63FF" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <line x1="220.13" y1="222.43" x2="180" y2="242.8"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Inner-right → bottom convergence (10-unit gap from hex) -->
+  <line class="c7" x1="220.13" y1="222.43" x2="180" y2="242.8"
+        stroke="#C694FE" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="180" y1="242.8" x2="139.87" y2="222.43"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- c8 reversed: bottom convergence → Inner-left (continues spiral) -->
+  <line class="c8" x1="180" y1="242.8" x2="139.87" y2="222.43"
+        stroke="#C694FE" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="164.23" y1="332.07" x2="60.77" y2="269.81"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- c9 reversed: Bottom → Lower-left (continues outer spiral) -->
+  <line class="c9" x1="164.23" y1="332.07" x2="60.77" y2="269.81"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ghost -->
+  <line x1="299.23" y1="269.81" x2="195.77" y2="332.07"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Lower-right → Bottom (10-unit gap each end) -->
+  <line class="c10" x1="299.23" y1="269.81" x2="195.77" y2="332.07"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- ═══ HEXAGONAL NODES (primary color, draw first) ═══ -->
+  <!-- Each small hexagon: flat-top, ~7.2 radius, vertices from Figma path -->
+
+  <!-- ghost -->
+  <polygon points="187.2,22.77 187.2,14.45 180,10.29 172.8,14.46 172.8,22.77 180,26.93"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 1: Top center (180, 18.6) -->
+  <polygon class="node-1"
+    points="187.2,22.77 187.2,14.45 180,10.29 172.8,14.46 172.8,22.77 180,26.93"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="52.2,103.67 52.2,95.34 45,91.18 37.8,95.36 37.8,103.67 45,107.83"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 2: Upper-left (45, 99.5) -->
+  <polygon class="node-2"
+    points="52.2,103.67 52.2,95.34 45,91.18 37.8,95.36 37.8,103.67 45,107.83"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="322.2,103.67 322.2,95.36 315,91.19 307.8,95.36 307.8,103.67 315,107.83"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 3: Upper-right (315, 99.5) -->
+  <polygon class="node-3"
+    points="322.2,103.67 322.2,95.36 315,91.19 307.8,95.36 307.8,103.67 315,107.83"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="187.2,116.65 187.2,108.35 180,104.19 172.8,108.35 172.8,116.65 180,120.81"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 4: Mid-center (180, 112.5) -->
+  <polygon class="node-4"
+    points="187.2,116.65 187.2,108.35 180,104.19 172.8,108.35 172.8,116.65 180,120.81"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="130.95,217.9 130.95,209.6 123.76,205.45 116.55,209.6 116.55,217.9 123.76,222.05"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 5: Center-left (123.76, 213.7) -->
+  <polygon class="node-5"
+    points="130.95,217.9 130.95,209.6 123.76,205.45 116.55,209.6 116.55,217.9 123.76,222.05"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="243.45,217.9 243.45,209.6 236.26,205.45 229.05,209.6 229.05,217.9 236.26,222.05"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 6: Center-right (236.26, 213.7) -->
+  <polygon class="node-6"
+    points="243.45,217.9 243.45,209.6 236.26,205.45 229.05,209.6 229.05,217.9 236.26,222.05"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="52.2,264.65 52.2,256.33 45,252.18 37.8,256.33 37.8,264.65 45,268.8"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 7: Lower-left (45, 260.5) -->
+  <polygon class="node-7"
+    points="52.2,264.65 52.2,256.33 45,252.18 37.8,256.33 37.8,264.65 45,268.8"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="322.2,264.65 322.2,256.33 315,252.18 307.8,256.33 307.8,264.65 315,268.8"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 8: Lower-right (315, 260.5) -->
+  <polygon class="node-8"
+    points="322.2,264.65 322.2,256.33 315,252.18 307.8,256.33 307.8,264.65 315,268.8"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ghost -->
+  <polygon points="187.2,345.54 187.2,337.23 180,333.08 172.8,337.23 172.8,345.54 180,349.7"
+           stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- Node 9: Bottom center (180, 341.4) -->
+  <polygon class="node-9"
+    points="187.2,345.54 187.2,337.23 180,333.08 172.8,337.23 172.8,345.54 180,349.7"
+    stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ═══ PULSE RINGS — pointy-top hexagons (r=11) radiating when line arrives ═══ -->
+  <polygon class="pulse-ring pulse-n4" points="180,101.5 189.526,107 189.526,118 180,123.5 170.474,118 170.474,107" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n6" points="236.26,202.7 245.786,208.2 245.786,219.2 236.26,224.7 226.734,219.2 226.734,208.2" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n5" points="123.76,202.7 133.286,208.2 133.286,219.2 123.76,224.7 114.234,219.2 114.234,208.2" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n1" points="180,7.6 189.526,13.1 189.526,24.1 180,29.6 170.474,24.1 170.474,13.1" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n3" points="315,88.5 324.526,94 324.526,105 315,110.5 305.474,105 305.474,94" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n8" points="315,249.5 324.526,255 324.526,266 315,271.5 305.474,266 305.474,255" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n9" points="180,330.4 189.526,335.9 189.526,346.9 180,352.4 170.474,346.9 170.474,335.9" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n7" points="45,249.5 54.526,255 54.526,266 45,271.5 35.474,266 35.474,255" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+  <polygon class="pulse-ring pulse-n2" points="45,88.5 54.526,94 54.526,105 45,110.5 35.474,105 35.474,94" stroke="#C694FE" stroke-width="1.8" fill="none"/>
+
+</svg>
+</body>
+</html>

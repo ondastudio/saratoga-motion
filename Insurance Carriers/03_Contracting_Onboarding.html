@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Contracting &amp; Onboarding Integration</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /*
+    "watsonx-governance" — exact Figma geometry.
+    Outer circle: cx=180 cy=180 r=172.8
+    Inner arc 1: cx=180 cy=140.625 r=133.4
+    Inner arc 2: cx=180 cy=101.25  r=94.05
+    Inner arc 3: cx=180 cy=61.875  r=54.675
+    All arcs are crescents opening to the RIGHT.
+    Nodes at (60.67,60.67) and (299.32,299.32) on outer circle.
+
+    LOOP — 7s total
+    0–12%   staggered entry
+    12–88%  hold (glow)
+    88–99%  exit
+    99–100% invisible reset
+  */
+
+  @keyframes outerArcDraw{
+    0%   {opacity:0; stroke-dashoffset:520;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:520;}
+  }
+  /* Arcs draw ONLY during their respective check window — start and end together */
+  @keyframes arc3Draw{
+    0%, 22% {opacity:0; stroke-dashoffset:215;}
+    23%      {opacity:1; stroke-dashoffset:215;}
+    27%      {opacity:1; stroke-dashoffset:0;}
+    88%      {opacity:1; stroke-dashoffset:0;}
+    99%      {opacity:0; stroke-dashoffset:0;}
+    100%     {opacity:0; stroke-dashoffset:215;}
+  }
+  @keyframes arc2Draw{
+    0%, 31% {opacity:0; stroke-dashoffset:430;}
+    32%      {opacity:1; stroke-dashoffset:430;}
+    36%      {opacity:1; stroke-dashoffset:0;}
+    88%      {opacity:1; stroke-dashoffset:0;}
+    99%      {opacity:0; stroke-dashoffset:0;}
+    100%     {opacity:0; stroke-dashoffset:430;}
+  }
+  @keyframes arc1Draw{
+    0%, 40% {opacity:0; stroke-dashoffset:700;}
+    41%      {opacity:1; stroke-dashoffset:700;}
+    45%      {opacity:1; stroke-dashoffset:0;}
+    88%      {opacity:1; stroke-dashoffset:0;}
+    99%      {opacity:0; stroke-dashoffset:0;}
+    100%     {opacity:0; stroke-dashoffset:700;}
+  }
+  @keyframes nodeReveal{
+    0%   {opacity:0; transform:scale(0);}
+    12%  {opacity:1; transform:scale(1);}
+    88%  {opacity:1; transform:scale(1);}
+    99%  {opacity:0; transform:scale(1);}
+    100% {opacity:0; transform:scale(0);}
+  }
+  @keyframes sqDraw{
+    0%   {opacity:0; stroke-dashoffset:92;}
+    12%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:92;}
+  }
+  /* Checkmarks — each appears one-at-a-time after squares are drawn,
+     with a brief pause between each. All fade together with squares. */
+  @keyframes check1Draw{
+    0%   {opacity:0; stroke-dashoffset:26;}
+    21%  {opacity:0; stroke-dashoffset:26;}
+    22%  {opacity:1; stroke-dashoffset:26;}
+    27%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:26;}
+  }
+  @keyframes check2Draw{
+    0%   {opacity:0; stroke-dashoffset:26;}
+    30%  {opacity:0; stroke-dashoffset:26;}
+    31%  {opacity:1; stroke-dashoffset:26;}
+    36%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:26;}
+  }
+  @keyframes check3Draw{
+    0%   {opacity:0; stroke-dashoffset:26;}
+    39%  {opacity:0; stroke-dashoffset:26;}
+    40%  {opacity:1; stroke-dashoffset:26;}
+    45%  {opacity:1; stroke-dashoffset:0;}
+    88%  {opacity:1; stroke-dashoffset:0;}
+    99%  {opacity:0; stroke-dashoffset:0;}
+    100% {opacity:0; stroke-dashoffset:26;}
+  }
+  /* Square pulse — scales up briefly when its check appears */
+  @keyframes sqPulse1{
+    0%, 21% {transform: scale(1);}
+    24%      {transform: scale(1.18);}
+    28%      {transform: scale(1);}
+    100%     {transform: scale(1);}
+  }
+  @keyframes sqPulse2{
+    0%, 30% {transform: scale(1);}
+    33%      {transform: scale(1.18);}
+    37%      {transform: scale(1);}
+    100%     {transform: scale(1);}
+  }
+  @keyframes sqPulse3{
+    0%, 39% {transform: scale(1);}
+    42%      {transform: scale(1.18);}
+    46%      {transform: scale(1);}
+    100%     {transform: scale(1);}
+  }
+  /* Pulse rings — expand outward from each square at check moment */
+  @keyframes pulseRing1{
+    0%, 21% {opacity:0; transform: scale(1);}
+    22%      {opacity:.6; transform: scale(1); animation-timing-function: ease-out;}
+    53%      {opacity:0; transform: scale(3.4);}
+    100%     {opacity:0; transform: scale(3.4);}
+  }
+  @keyframes pulseRing2{
+    0%, 30% {opacity:0; transform: scale(1);}
+    31%      {opacity:.6; transform: scale(1); animation-timing-function: ease-out;}
+    62%      {opacity:0; transform: scale(3.4);}
+    100%     {opacity:0; transform: scale(3.4);}
+  }
+  @keyframes pulseRing3{
+    0%, 39% {opacity:0; transform: scale(1);}
+    40%      {opacity:.6; transform: scale(1); animation-timing-function: ease-out;}
+    71%      {opacity:0; transform: scale(3.4);}
+    100%     {opacity:0; transform: scale(3.4);}
+  }
+  @keyframes glow{
+    0%  {stroke-opacity:1;}  25%{stroke-opacity:.78;}
+    50% {stroke-opacity:.96;} 75%{stroke-opacity:.8;}
+    100%{stroke-opacity:1;}
+  }
+
+  .outer-a{stroke-dasharray:520; animation: outerArcDraw 7s linear 0s infinite, glow 3.5s ease-in-out 1.2s infinite;}
+  .outer-b{stroke-dasharray:520; animation: outerArcDraw 7s linear 0.07s infinite, glow 3.5s ease-in-out 1.4s infinite;}
+  .arc1{stroke-dasharray:700; animation: arc1Draw 7s linear 0s infinite;}
+  .arc2{stroke-dasharray:430; animation: arc2Draw 7s linear 0s infinite;}
+  .arc3{stroke-dasharray:215; animation: arc3Draw 7s linear 0s infinite;}
+  .node{transform-box:fill-box; transform-origin:center; animation: nodeReveal 7s linear 0s infinite;}
+  .node-b{transform-box:fill-box; transform-origin:center; animation: nodeReveal 7s linear 0.1s infinite;}
+  .sq{stroke-dasharray:92; transform-box:fill-box; transform-origin:center;}
+  .sq1{animation: sqDraw 7s linear 0s infinite, sqPulse1 7s linear 0s infinite;}
+  .sq2{animation: sqDraw 7s linear 0.08s infinite, sqPulse2 7s linear 0s infinite;}
+  .sq3{animation: sqDraw 7s linear 0.16s infinite, sqPulse3 7s linear 0s infinite;}
+  .check{stroke-dasharray:26;}
+  .check1{animation: check1Draw 7s linear 0s infinite;}
+  .check2{animation: check2Draw 7s linear 0s infinite;}
+  .check3{animation: check3Draw 7s linear 0s infinite;}
+  .pulse-ring{transform-box:fill-box; transform-origin:center; opacity:0;}
+  .pulse-ring1{animation: pulseRing1 7s linear 0s infinite;}
+  .pulse-ring2{animation: pulseRing2 7s linear 0s infinite;}
+  .pulse-ring3{animation: pulseRing3 7s linear 0s infinite;}
+</style>
+</head>
+<body>
+<svg width="380" height="380" viewBox="0 0 360 360" fill="none" overflow="visible">
+
+  <!-- ═══ ANIMATED ELEMENTS ═══ -->
+
+  <!-- ghost -->
+  <path d="M68,48 A172.8,172.8 0 0,1 312,291"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Outer circle: 2 arcs with gaps at node positions -->
+  <path class="outer-a"
+        d="M68,48 A172.8,172.8 0 0,1 312,291"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <!-- ghost -->
+  <path d="M292,312 A172.8,172.8 0 0,1 48,68"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <path class="outer-b"
+        d="M292,312 A172.8,172.8 0 0,1 48,68"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- ghost -->
+  <path d="M180,7.2 A133.4,133.4 0 0,1 180,274"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 1 (largest): from top, CW through RIGHT/bottom, 180 sweep -->
+  <path class="arc1"
+        d="M180,7.2 A133.4,133.4 0 0,1 180,274"
+        stroke="#AF63FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- ghost -->
+  <path d="M180,7.2 A94.05,94.05 0 0,1 180,195.3"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 2 (medium): from top, CW through RIGHT/bottom, 180 sweep -->
+  <path class="arc2"
+        d="M180,7.2 A94.05,94.05 0 0,1 180,195.3"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- ghost -->
+  <path d="M180,7.2 A54.675,54.675 0 0,1 180,116.55"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none" stroke-linecap="round"/>
+  <!-- Arc 3 (smallest): from top, CW through RIGHT/bottom, 180 sweep -->
+  <path class="arc3"
+        d="M180,7.2 A54.675,54.675 0 0,1 180,116.55"
+        stroke="#8740FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+  <!-- Node top-left -->
+  <g class="node">
+    <!-- ghost -->
+    <circle cx="60.67" cy="60.67" r="11"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle cx="60.67" cy="60.67" r="11" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="60.67" cy="60.67" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+
+  <!-- Node bottom-right -->
+  <g class="node-b">
+    <!-- ghost -->
+    <circle cx="299.32" cy="299.32" r="11"
+            stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+    <circle cx="299.32" cy="299.32" r="11" stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+    <circle cx="299.32" cy="299.32" r="4" stroke="#C694FE" stroke-width="1.2" fill="none"/>
+  </g>
+
+  <!-- ghost -->
+  <rect x="119.7" y="97.2" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <!-- pulse ring 1 (rendered first so it expands outward beneath the square) -->
+  <rect class="pulse-ring pulse-ring1" x="119.7" y="97.2" width="22.5" height="22.5" rx="2"
+        stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+  <!-- 3 small squares stacked vertically -->
+  <rect class="sq sq1" x="119.7" y="97.2" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <rect x="119.7" y="175.95" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="pulse-ring pulse-ring2" x="119.7" y="175.95" width="22.5" height="22.5" rx="2"
+        stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+  <rect class="sq sq2" x="119.7" y="175.95" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+  <!-- ghost -->
+  <rect x="119.7" y="254.7" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"/>
+  <rect class="pulse-ring pulse-ring3" x="119.7" y="254.7" width="22.5" height="22.5" rx="2"
+        stroke="#AF63FF" stroke-width="1.8" fill="none"/>
+  <rect class="sq sq3" x="119.7" y="254.7" width="22.5" height="22.5" rx="2"
+        stroke="#8740FF" stroke-width="1.8" fill="none"/>
+
+  <!-- ═══ CHECKMARKS — drawn one-at-a-time inside each square ═══ -->
+
+  <!-- ghost -->
+  <polyline points="122.7,108.2 128.7,114.2 139.2,102.2"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline class="check check1" points="122.7,108.2 128.7,114.2 139.2,102.2"
+        stroke="#C694FE" stroke-width="1.8" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <polyline points="122.7,186.95 128.7,192.95 139.2,180.95"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline class="check check2" points="122.7,186.95 128.7,192.95 139.2,180.95"
+        stroke="#C694FE" stroke-width="1.8" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ghost -->
+  <polyline points="122.7,265.7 128.7,271.7 139.2,259.7"
+        stroke="#8740FF" stroke-width=".6" stroke-opacity=".15" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline class="check check3" points="122.7,265.7 128.7,271.7 139.2,259.7"
+        stroke="#C694FE" stroke-width="1.8" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+</svg>
+</body>
+</html>

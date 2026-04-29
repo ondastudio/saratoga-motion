@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Rigor Pictogram</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+
+  /* Lupa scans right ↔ left over the static horizontal sitemap.
+     The lens-clip circle uses the SAME animation so the magnified
+     copy of the sitemap stays inside the lens at all times. */
+  @keyframes scan{
+    0%, 100% { transform: translateX(8px);  }
+    50%      { transform: translateX(-8px); }
+  }
+
+  .pictogram{ width:76px; height:76px; overflow:visible; }
+
+  .lupa,
+  .lens-clip{
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scan 4s ease-in-out infinite;
+    will-change: transform;
+  }
+</style>
+</head>
+<body>
+
+<!--
+  Color (#F5F5F5) and 76×76 dimensions preserved.
+  Horizontal sitemap (root → 2 children) centered on the lens at (28.5, 28.5).
+  Strokes inside the lens are noticeably thicker (1.71 → 2.51).
+-->
+<svg class="pictogram" width="76" height="76" viewBox="0 0 76 76" fill="none">
+
+  <defs>
+    <clipPath id="lensClip">
+      <circle class="lens-clip" cx="28.5" cy="28.5" r="26.13"/>
+    </clipPath>
+  </defs>
+
+  <!-- Sitemap (base) -->
+  <g class="sitemap" stroke="#F5F5F5" stroke-width="1.71" fill="none" stroke-linecap="square">
+    <!-- Root (left) -->
+    <rect x="4"  y="24" width="14" height="9"/>
+    <!-- Trunk + vertical bus + 2 horizontal branches -->
+    <line x1="18" y1="28.5" x2="28" y2="28.5"/>
+    <line x1="28" y1="18.5" x2="28" y2="38.5"/>
+    <line x1="28" y1="18.5" x2="40" y2="18.5"/>
+    <line x1="28" y1="38.5" x2="40" y2="38.5"/>
+    <!-- Children (right) -->
+    <rect x="40" y="14" width="14" height="9"/>
+    <rect x="40" y="34" width="14" height="9"/>
+  </g>
+
+  <!-- Sitemap (magnified copy, thicker stroke, clipped to the moving lens) -->
+  <g class="sitemap-mag" clip-path="url(#lensClip)" stroke="#F5F5F5" stroke-width="2.51" fill="none" stroke-linecap="square">
+    <rect x="4"  y="24" width="14" height="9"/>
+    <line x1="18" y1="28.5" x2="28" y2="28.5"/>
+    <line x1="28" y1="18.5" x2="28" y2="38.5"/>
+    <line x1="28" y1="18.5" x2="40" y2="18.5"/>
+    <line x1="28" y1="38.5" x2="40" y2="38.5"/>
+    <rect x="40" y="14" width="14" height="9"/>
+    <rect x="40" y="34" width="14" height="9"/>
+  </g>
+
+  <!-- Lupa (animated) -->
+  <g class="lupa" stroke="#F5F5F5" stroke-width="1.71" fill="none" stroke-linecap="round">
+    <circle cx="28.5" cy="28.5" r="26.13"/>
+    <line x1="47.5" y1="47.5" x2="73.5" y2="73.5"/>
+  </g>
+
+</svg>
+
+</body>
+</html>
