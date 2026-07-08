@@ -146,6 +146,19 @@
     color:#8740FF;
     background:#f8f5ff;
   }
+  .sub-item--group{
+    padding:10px 20px 10px 32px;
+    font-size:12px;
+    font-weight:600;
+    color:#555;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    cursor:default;
+    user-select:none;
+  }
+  .sub-item--child{
+    padding-left:48px;
+  }
   .sub-item.active{
     color:#8740FF;
     font-weight:600;
@@ -285,51 +298,15 @@ const sections = [
     previewBg: '#000000',
     categories: [
       {
-        name: 'Precision',
+        name: 'About Us',
         folder: 'About Us',
         items: [
-          { name: 'Precision', file: 'Precision.html' }
-        ]
-      },
-      {
-        name: 'Integrity',
-        folder: 'About Us',
-        items: [
-          { name: 'Integrity', file: 'Integrity.html' }
-        ]
-      },
-      {
-        name: 'Trust',
-        folder: 'About Us',
-        items: [
-          { name: 'Trust', file: 'Trust.html' }
-        ]
-      },
-      {
-        name: 'Expert',
-        folder: 'About Us',
-        items: [
-          { name: 'Expert', file: 'Expert.html' }
-        ]
-      },
-      {
-        name: 'Service',
-        folder: 'About Us',
-        items: [
-          { name: 'Service', file: 'Service.html' }
-        ]
-      },
-      {
-        name: 'Rigor',
-        folder: 'About Us',
-        items: [
-          { name: 'Rigor', file: 'Rigor.html' }
-        ]
-      },
-      {
-        name: 'Ownership',
-        folder: 'About Us',
-        items: [
+          { name: 'Precision', file: 'Precision.html' },
+          { name: 'Integrity', file: 'Integrity.html' },
+          { name: 'Trust', file: 'Trust.html' },
+          { name: 'Expert', file: 'Expert.html' },
+          { name: 'Service', file: 'Service.html' },
+          { name: 'Rigor', file: 'Rigor.html' },
           { name: 'Ownership', file: 'Ownership.html' }
         ]
       }
@@ -412,6 +389,46 @@ const sections = [
         ]
       }
     ]
+  },
+  {
+    name: 'Developer Portal',
+    previewBg: '#000000',
+    categories: [
+      {
+        name: 'Developer Portal',
+        folder: 'Developer Portal',
+        items: [
+          { name: 'API Documentation', file: '01_API_Documentation.html' },
+          { name: 'Code Samples & SDKs', file: '02_Code_Samples_SDKs.html' },
+          { name: 'Authentication & Security', file: '03_Authentication_Security.html' },
+          { name: 'Developer Support', file: '04_Developer_Support.html', previewBg: '#E0E0E0' },
+          { name: 'Sandbox for Testing', file: '05_Sandbox_Testing.html' }
+        ]
+      }
+    ]
+  },
+  {
+    name: 'Careers',
+    previewBg: '#000000',
+    categories: [
+      {
+        name: 'Hero',
+        folder: 'Careers',
+        items: [
+          { name: 'Header', file: 'Hero.html', lottieFile: 'Saratoga-Careers_opt.lottie', contentSize: { w: 1440, h: 394 } }
+        ]
+      },
+      {
+        name: 'Careers',
+        folder: 'Careers',
+        items: [
+          { name: 'Global Currency', file: 'Global Currency.html' },
+          { name: 'Global Partnership', file: 'Global Partnership.html' },
+          { name: 'Growth Mindset', file: 'Growth Mindset.html' },
+          { name: 'Recognition', file: 'Recognition.html' }
+        ]
+      }
+    ]
   }
 ];
 
@@ -422,6 +439,8 @@ const previewContainer = document.getElementById('previewContainer');
 let activeEl = null;
 let currentPath = null;
 let currentFileName = null;
+let currentDownloadPath = null;
+let currentDownloadName = null;
 
 // Build sidebar
 sections.forEach((sec) => {
@@ -464,11 +483,25 @@ sections.forEach((sec) => {
       subs.innerHTML = '<div class="empty-msg">No animations yet</div>';
     } else {
       cat.items.forEach(item => {
-        const a = document.createElement('a');
-        a.className = 'sub-item';
-        a.textContent = item.name;
-        a.onclick = () => loadAnimation(cat, item, a, sec);
-        subs.appendChild(a);
+        if (item.children && item.children.length) {
+          const grp = document.createElement('div');
+          grp.className = 'sub-item--group';
+          grp.textContent = item.name;
+          subs.appendChild(grp);
+          item.children.forEach(child => {
+            const c = document.createElement('a');
+            c.className = 'sub-item sub-item--child';
+            c.textContent = child.name;
+            c.onclick = () => loadAnimation(cat, child, c, sec);
+            subs.appendChild(c);
+          });
+        } else {
+          const a = document.createElement('a');
+          a.className = 'sub-item';
+          a.textContent = item.name;
+          a.onclick = () => loadAnimation(cat, item, a, sec);
+          subs.appendChild(a);
+        }
       });
     }
 
@@ -491,36 +524,61 @@ function loadAnimation(cat, item, el, sec) {
   const path = encodeURI(`${cat.folder}/${item.file}`);
   currentPath = path;
   currentFileName = item.file;
+  currentDownloadPath = item.lottieFile ? encodeURI(`${cat.folder}/${item.lottieFile}`) : path;
+  currentDownloadName = item.lottieFile ? item.lottieFile : item.file;
   previewContainer.innerHTML = '';
+
+  const cW = item.contentSize ? item.contentSize.w : 1440;
+  const cH = item.contentSize ? item.contentSize.h : 900;
 
   const wrap = document.createElement('div');
   wrap.className = 'iframe-wrap';
-  const bg = sec && sec.previewBg ? sec.previewBg : '#ededed';
+  const bg = item.previewBg || (sec && sec.previewBg) || '#ededed';
   wrap.style.background = bg;
   document.querySelector('.main').style.background = bg;
   const iframe = document.createElement('iframe');
   iframe.src = path;
+  iframe.style.width = cW + 'px';
+  iframe.style.height = cH + 'px';
   iframe.setAttribute('loading', 'lazy');
   wrap.appendChild(iframe);
   previewContainer.appendChild(wrap);
 
-  fitIframe();
+  fitIframe(cW, cH);
 }
 
-function fitIframe() {
+function fitIframe(cW, cH) {
   const iframe = previewContainer.querySelector('iframe');
   if (!iframe) return;
-  const scale = Math.min(476 / 1440, 629 / 900) * 2;
+  const iW = cW || parseInt(iframe.style.width) || 1440;
+  const iH = cH || parseInt(iframe.style.height) || 900;
+  const wrap = previewContainer.querySelector('.iframe-wrap');
+
+  let scale;
+  if (cW || cH) {
+    // Custom size: scale to fit the available container
+    const maxW = previewContainer.offsetWidth - 48;
+    const maxH = previewContainer.offsetHeight - 48;
+    scale = Math.min(maxW / iW, maxH / iH, 1);
+  } else {
+    // Standard 1440x900: center-crop at 2x
+    scale = Math.min(476 / iW, 629 / iH) * 2;
+  }
+
   iframe.style.transform = 'scale(' + scale + ')';
+  if (wrap) {
+    wrap.style.width  = Math.round(iW * scale) + 'px';
+    wrap.style.height = Math.round(iH * scale) + 'px';
+  }
 }
 
 window.addEventListener('resize', fitIframe);
 
 function downloadCurrent() {
-  if (!currentPath) return;
+  if (!currentDownloadPath) return;
   const a = document.createElement('a');
-  a.href = currentPath;
-  a.download = currentFileName;
+  a.href = currentDownloadPath;
+  a.download = currentDownloadName;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

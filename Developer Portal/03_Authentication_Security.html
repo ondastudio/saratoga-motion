@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Saratoga – Authentication & Security</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:1440px; height:900px;
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .pictogram{ overflow:visible; }
+  /* Only the inner text lines draw in, top to bottom. Page + shield stay still. */
+  @keyframes grow{
+    0%   { transform: scaleX(0); }
+    22%  { transform: scaleX(1); }
+    82%  { transform: scaleX(1); }
+    100% { transform: scaleX(0); }
+  }
+  .line{ transform-box: fill-box; transform-origin: left center; animation: grow 3.8s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<svg class="pictogram" width="76" height="76" viewBox="0 0 46 46" fill="none" overflow="visible" xmlns="http://www.w3.org/2000/svg">
+  <path d="M35.2206 45.0819C29.784 45.0819 25.3594 40.6573 25.3594 35.2206V24.4394C25.3594 24.1533 25.5908 23.9219 25.8769 23.9219H44.5644C44.8504 23.9219 45.0819 24.1533 45.0819 24.4394V35.2206C45.0819 40.6573 40.6573 45.0819 35.2206 45.0819ZM26.3944 24.9569V35.2206C26.3944 40.088 30.3533 44.0469 35.2206 44.0469C40.088 44.0469 44.0469 40.088 44.0469 35.2206V24.9569H26.3944ZM23.0019 45.0819H1.43938C1.15331 45.0819 0.921875 44.8504 0.921875 44.5644V1.43938C0.921875 1.15331 1.15331 0.921875 1.43938 0.921875H27.3144C27.4524 0.921875 27.5846 0.9765 27.6809 1.07281L36.3059 9.69781C36.4023 9.79556 36.4569 9.92638 36.4569 10.0644V20.1269H35.4219V10.5819H27.3144C27.0283 10.5819 26.7969 10.3504 26.7969 10.0644V1.95688H1.95688V44.0469H23.0019V45.0819ZM27.8319 9.54688H34.6902L27.8319 2.68856V9.54688Z" fill="#F5F5F5"/>
+  <path class="line" style="animation-delay:0.00s" d="M30.1894 16.3319H7.18938V15.2969H30.1894V16.3319Z" fill="#F5F5F5"/>
+  <path class="line" style="animation-delay:0.12s" d="M7.18938 22.0819V21.0469H21.5644V22.0819H7.18938Z" fill="#F5F5F5"/>
+  <path class="line" style="animation-delay:0.24s" d="M21.5644 27.8319H7.18938V26.7969H21.5644V27.8319Z" fill="#F5F5F5"/>
+  <path class="line" style="animation-delay:0.36s" d="M21.5644 33.5819H7.18938V32.5469H21.5644V33.5819Z" fill="#F5F5F5"/>
+  <path class="line" style="animation-delay:0.48s" d="M21.5644 39.3319H7.18938V38.2969H21.5644V39.3319Z" fill="#F5F5F5"/>
+</svg>
+</body>
+</html>
