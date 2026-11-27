@@ -49,11 +49,10 @@ All animations follow this universal phase structure:
 - Circle circumference: `2 * PI * r` (round up ~1 for dasharray overshoot)
 - Use `stroke-linecap="round"` on connection lines
 - Use `transform-box: fill-box` and `transform-origin: center` for scale/rotate on individual elements
-- No dim reference shapes (ghost outlines) — elements appear only via animation
+- **Ghost outline (required):** under every animated path, draw the same path in the same colour at `stroke-width=".6"` and `stroke-opacity=".15"`, always visible. The animated path (stroke 1.8) draws in on top of it
 
 ## What NOT to Include
 - No external scripts or dependencies
-- No dim/ghost reference shapes as spatial anchors
 - No filled circles for pulse trails (use stroke-only rings instead)
 - No ripple burst circles that expand independently from the main animation flow
 - No `<script>` tags unless specifically needed for Figma capture
